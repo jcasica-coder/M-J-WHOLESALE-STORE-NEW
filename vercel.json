@@ -1,8 +1,0 @@
-{
-  "buildCommand": "python manage.py collectstatic --noinput",
-  "functions": {
-    "system_project/wsgi.py": {
-      "maxDuration": 30
-    }
-  }
-}
