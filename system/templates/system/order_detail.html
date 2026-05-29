@@ -1,0 +1,80 @@
+{% extends 'system/base.html' %}
+{% block title %}Order {{ order.pickup_code }} - M&J Wholesale Store{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Order Details</h1><p>Pickup code: {{ order.pickup_code }}</p></div>
+<style>
+  .detail-wrap { max-width: 640px; margin: 2rem auto; padding: 0 1.5rem; }
+  .code-banner { background: linear-gradient(135deg, #1E1B4B, #7C3AED); border-radius: 16px; padding: 1.75rem; text-align: center; margin-bottom: 1.25rem; color: #fff; box-shadow: 0 8px 32px rgba(124,58,237,0.3); position: relative; overflow: hidden; }
+  .code-banner::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 32px 32px; }
+  .code-label { font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; color: rgba(255,255,255,.55); margin-bottom: .4rem; font-weight: 700; position: relative; }
+  .code-val { font-family: 'Cormorant Garamond', serif; font-size: 2.75rem; letter-spacing: .2em; font-weight: 700; position: relative; }
+  .section { background: #fff; border-radius: 16px; border: 1px solid #EDE9FE; padding: 1.25rem 1.5rem; margin-bottom: 1rem; box-shadow: 0 2px 12px rgba(83,74,183,0.05); }
+  .section-label { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #7C3AED; margin-bottom: .85rem; }
+  .info-row { display: flex; justify-content: space-between; padding: .45rem 0; border-bottom: 1px solid #F8F7FF; font-size: .875rem; }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .k { color: #5F5E5A; }
+  .info-row .v { color: #1E1B4B; font-weight: 500; }
+  .status-steps { display: flex; align-items: center; justify-content: center; margin: .5rem 0 1rem; }
+  .step { display: flex; flex-direction: column; align-items: center; gap: .35rem; flex: 1; }
+  .step-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; border: 2px solid #EDE9FE; background: #fff; color: #888780; }
+  .step-dot.done { background: linear-gradient(135deg, #534AB7, #7C3AED); border-color: transparent; color: #fff; box-shadow: 0 4px 12px rgba(124,58,237,0.3); }
+  .step-dot.active { background: #EDE9FE; border-color: #7C3AED; color: #7C3AED; }
+  .step-label { font-size: .7rem; color: #888780; text-align: center; font-weight: 500; }
+  .step-label.done, .step-label.active { color: #7C3AED; }
+  .step-line { flex: 1; height: 2px; background: #EDE9FE; margin-bottom: 1.5rem; }
+  .step-line.done { background: linear-gradient(90deg, #534AB7, #7C3AED); }
+  .item-row { display: flex; justify-content: space-between; align-items: center; padding: .55rem 0; border-bottom: 1px solid #F8F7FF; font-size: .875rem; }
+  .item-row:last-child { border-bottom: none; }
+  .item-row .n { color: #1E1B4B; font-weight: 500; }
+  .item-row .d { color: #888780; font-size: .8rem; }
+  .item-row .p { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 700; color: #1E1B4B; }
+  .total-row { display: flex; justify-content: space-between; align-items: center; padding-top: .85rem; border-top: 1.5px solid #EDE9FE; margin-top: .25rem; }
+  .total-row .l { font-size: 1rem; font-weight: 600; }
+  .total-row .v { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 700; color: #1E1B4B; }
+</style>
+<div class="detail-wrap">
+  <div class="code-banner">
+    <div class="code-label">Pickup Code</div>
+    <div class="code-val">{{ order.pickup_code }}</div>
+  </div>
+  <div class="section">
+    <div class="section-label">Order Progress</div>
+    <div class="status-steps">
+      <div class="step"><div class="step-dot done">✓</div><div class="step-label done">Placed</div></div>
+      <div class="step-line {% if order.status != 'pending' %}done{% endif %}"></div>
+      <div class="step">
+        <div class="step-dot {% if order.status == 'ready' or order.status == 'picked_up' %}done{% elif order.status == 'pending' %}active{% endif %}">
+          {% if order.status == 'ready' or order.status == 'picked_up' %}✓{% else %}2{% endif %}
+        </div>
+        <div class="step-label {% if order.status == 'ready' or order.status == 'picked_up' %}done{% endif %}">Ready</div>
+      </div>
+      <div class="step-line {% if order.status == 'picked_up' %}done{% endif %}"></div>
+      <div class="step">
+        <div class="step-dot {% if order.status == 'picked_up' %}done{% endif %}">{% if order.status == 'picked_up' %}✓{% else %}3{% endif %}</div>
+        <div class="step-label {% if order.status == 'picked_up' %}done{% endif %}">Picked Up</div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-label">Customer Info</div>
+    <div class="info-row"><span class="k">Name</span><span class="v">{{ order.customer_name }}</span></div>
+    <div class="info-row"><span class="k">Phone</span><span class="v">{{ order.customer_phone }}</span></div>
+    <div class="info-row"><span class="k">Date</span><span class="v">{{ order.created_at|date:"F d, Y · g:i A" }}</span></div>
+    <div class="info-row"><span class="k">Payment</span><span class="v">{{ order.get_payment_method_display }}</span></div>
+    <div class="info-row"><span class="k">Payment Status</span><span class="v">{% if order.payment_status == 'paid' %}<span class="badge badge-green">Paid</span>{% else %}<span class="badge badge-amber">Pending</span>{% endif %}</span></div>
+    {% if order.pickup_time %}<div class="info-row"><span class="k">Pickup Time</span><span class="v">{{ order.pickup_time|date:"F d, Y · g:i A" }}</span></div>{% endif %}
+  </div>
+  <div class="section">
+    <div class="section-label">Items Ordered</div>
+    {% for item in order.items.all %}
+    {% if item.flavor %}<div class="item-row"><div class="d">Flavor: {{ item.flavor }}</div><div></div></div>{% endif %}
+    <div class="item-row">
+      <div><div class="n">{{ item.product.name }}</div><div class="d">₱{{ item.price }} per {{ item.product.unit_label }} × {{ item.quantity }} {{ item.product.unit_label_plural }} · {{ item.product.pack_label }}</div></div>
+      <div class="p">₱{{ item.get_subtotal }}</div>
+    </div>
+    {% endfor %}
+    <div class="total-row"><span class="l">Total</span><span class="v">₱{{ order.get_total }}</span></div>
+  </div>
+  <a href="{% url 'order_history' %}" class="btn-outline">← Back to Orders</a>
+</div>
+{% endblock %}

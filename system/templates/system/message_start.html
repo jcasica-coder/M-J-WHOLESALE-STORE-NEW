@@ -1,0 +1,32 @@
+{% extends 'system/base.html' %}
+{% block title %}Start Conversation - M&J Wholesale Store{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Start Conversation</h1><p>Send a message to the store staff</p></div>
+<style>
+  .compose-wrap { max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .compose-card { background: #fff; border: 1px solid #EDE9FE; border-radius: 16px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(83,74,183,.06); }
+  .compose-card label { display: block; color: #5F5E5A; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin: .85rem 0 .45rem; }
+  .compose-card input,
+  .compose-card textarea { width: 100%; border: 1px solid #DAD4EF; border-radius: 12px; padding: .85rem 1rem; font-family: 'DM Sans', sans-serif; }
+  .compose-card textarea { min-height: 140px; resize: vertical; }
+  .compose-actions { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+</style>
+<div class="compose-wrap">
+  <form method="post" class="compose-card">
+    {% csrf_token %}
+    {% if order %}
+      <p style="color:#5F5E5A;margin-bottom:.5rem">Message about order <strong>#{{ order.pickup_code }}</strong></p>
+    {% endif %}
+    {% if form %}
+      <label for="{{ form.subject.id_for_label }}">Subject</label>
+      {{ form.subject }}
+    {% endif %}
+    <label for="{{ message_form.content.id_for_label }}">Message</label>
+    {{ message_form.content }}
+    <div class="compose-actions">
+      <a href="{% url 'conversation_list' %}" class="button button-ghost">Back</a>
+      <button class="button" type="submit">Send Message</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

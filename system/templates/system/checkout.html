@@ -1,0 +1,80 @@
+{% extends 'system/base.html' %}
+{% block title %}Checkout - M&J Wholesale Store{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Checkout</h1><p>Complete your order details below</p></div>
+<style>
+  .checkout-wrap { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; display: grid; grid-template-columns: 1fr 300px; gap: 1.5rem; align-items: start; }
+  @media (max-width: 700px) { .checkout-wrap { grid-template-columns: 1fr; } }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 700; color: #1E1B4B; margin-bottom: 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid #EDE9FE; }
+  .payment-options { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin-bottom: 1.25rem; }
+  .payment-opt { position: relative; }
+  .payment-opt input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+  .payment-label { display: flex; align-items: center; gap: .6rem; padding: .8rem 1rem; border: 1.5px solid #EDE9FE; border-radius: 12px; cursor: pointer; transition: all .15s; font-size: .875rem; color: #5F5E5A; background: #fff; }
+  .payment-opt input[type="radio"]:checked + .payment-label { border-color: #7C3AED; background: #EDE9FE; color: #1E1B4B; font-weight: 500; }
+  .gcash-details { display: none; margin: -.3rem 0 1.25rem; padding: 1rem; border: 1px solid #D8B4FE; border-radius: 12px; background: #FAF5FF; color: #1E1B4B; }
+  .gcash-details.is-visible { display: block; }
+  .gcash-label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #6D28D9; margin-bottom: .35rem; }
+  .gcash-number { font-size: 1.15rem; font-weight: 800; color: #1E1B4B; }
+  .gcash-note { margin-top: .35rem; font-size: .82rem; color: #5F5E5A; }
+  .summary-card { background: #fff; border-radius: 18px; border: 1px solid #EDE9FE; padding: 1.5rem; position: sticky; top: 80px; box-shadow: 0 4px 20px rgba(83,74,183,0.08); }
+  .summary-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 700; color: #1E1B4B; margin-bottom: 1.25rem; }
+  .summary-item { display: flex; justify-content: space-between; font-size: .875rem; padding: .4rem 0; }
+  .summary-item span:first-child { color: #5F5E5A; flex: 1; padding-right: .5rem; }
+  .summary-item span:last-child { color: #1E1B4B; font-weight: 500; }
+  .summary-total { display: flex; justify-content: space-between; align-items: center; padding: .85rem 0 0; margin-top: .5rem; border-top: 1.5px solid #EDE9FE; }
+  .summary-total .l { font-size: 1rem; font-weight: 600; }
+  .summary-total .v { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 700; color: #1E1B4B; }
+  .note { background: #EDE9FE; border-radius: 10px; padding: .75rem 1rem; font-size: .8rem; color: #5B21B6; margin-top: 1rem; line-height: 1.6; font-weight: 500; }
+</style>
+<form method="POST" action="{% url 'checkout' %}">
+{% csrf_token %}
+<div class="checkout-wrap">
+  <div>
+    <input type="hidden" name="customer_name" value="{{ form.customer_name.value|default:request.user.username }}">
+    <input type="hidden" name="customer_phone" value="{{ form.customer_phone.value|default:'Not provided' }}">
+    <div class="card">
+      <div class="section-title">Payment Method</div>
+      <div class="payment-options">
+        <div class="payment-opt"><input type="radio" name="payment_method" id="cash" value="cash" checked><label class="payment-label" for="cash">💵 Cash</label></div>
+        <div class="payment-opt"><input type="radio" name="payment_method" id="gcash" value="gcash"><label class="payment-label" for="gcash">📱 GCash</label></div>
+        <div class="payment-opt"><input type="radio" name="payment_method" id="card" value="card"><label class="payment-label" for="card">💳 Card</label></div>
+        <div class="payment-opt"><input type="radio" name="payment_method" id="bank" value="bank_transfer"><label class="payment-label" for="bank">🏦 Bank Transfer</label></div>
+      </div>
+      <div class="gcash-details" id="gcash-details" aria-live="polite">
+        <div class="gcash-label">Owner GCash Number</div>
+        <div class="gcash-number">{{ owner_gcash_number }}</div>
+        <div class="gcash-note">Send your payment to this number when choosing GCash.</div>
+      </div>
+      <div class="form-group" style="margin-bottom:0"><label class="form-label">Notes (optional)</label><textarea class="form-input" name="notes" rows="3" placeholder="Any special instructions...">{{ request.POST.notes }}</textarea></div>
+    </div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-title">Order Summary</div>
+    {% for item in cart_items %}
+    {% if item.flavor %}<div class="summary-item"><span>Flavor</span><span>{{ item.flavor }}</span></div>{% endif %}
+    <div class="summary-item"><span>{{ item.product.name|truncatechars:22 }} ×{{ item.quantity }} {{ item.product.unit_label_plural }}</span><span>₱{{ item.subtotal }}</span></div>
+    {% endfor %}
+    <div class="summary-total"><span class="l">Total</span><span class="v">₱{{ cart_total }}</span></div>
+    <button type="submit" class="btn-primary" style="margin-top:1rem">Place Order →</button>
+    <a href="{% url 'cart_detail' %}" class="btn-outline" style="margin-top:.65rem">← Back to Cart</a>
+    <div class="note">📦 Pick up at MAINIT, SURIGAO DEL NORTE. You'll receive a unique pickup code after placing your order.</div>
+  </div>
+</div>
+</form>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var gcashDetails = document.getElementById('gcash-details');
+    var paymentInputs = document.querySelectorAll('input[name="payment_method"]');
+
+    function updateGcashDetails() {
+      var selectedPayment = document.querySelector('input[name="payment_method"]:checked');
+      gcashDetails.classList.toggle('is-visible', selectedPayment && selectedPayment.value === 'gcash');
+    }
+
+    paymentInputs.forEach(function (input) {
+      input.addEventListener('change', updateGcashDetails);
+    });
+    updateGcashDetails();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'system/base.html' %}
+{% block title %}Messages - M&J Wholesale Store{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Messages</h1><p>Questions and order conversations</p></div>
+<style>
+  .messages-wrap { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .messages-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+  .conversation-list-panel { background: #fff; border: 1px solid #EDE9FE; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(83,74,183,.06); }
+  .conversation-row { display: grid; grid-template-columns: 1fr auto; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid #F2EEFF; text-decoration: none; color: inherit; }
+  .conversation-row:last-child { border-bottom: none; }
+  .conversation-row:hover { background: #FAFAFE; text-decoration: none; }
+  .conversation-title { color: #1E1B4B; font-weight: 800; margin-bottom: .25rem; }
+  .conversation-meta { display: flex; flex-wrap: wrap; gap: .6rem; color: #777083; font-size: .82rem; }
+  .status-pill { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: .35rem .7rem; font-size: .74rem; font-weight: 800; white-space: nowrap; }
+  .status-open { background: #EEEDFE; color: #534AB7; }
+  .status-closed { background: #F1EFE8; color: #777083; }
+  .empty-panel { background: #fff; border: 1px solid #EDE9FE; border-radius: 16px; padding: 3rem 1.5rem; text-align: center; color: #777083; }
+</style>
+<div class="messages-wrap">
+  <div class="messages-toolbar">
+    <div></div>
+    <a class="button" href="{% url 'conversation_start' %}">Start New Conversation</a>
+  </div>
+
+  {% if conversations %}
+    <div class="conversation-list-panel">
+      {% for conversation in conversations %}
+        <a class="conversation-row" href="{% url 'conversation_detail' conversation.id %}">
+          <div>
+            <div class="conversation-title">{{ conversation.subject }}</div>
+            <div class="conversation-meta">
+              <span>{{ conversation.created_at|date:'M d, Y g:i A' }}</span>
+              <span>{% if conversation.order %}Order #{{ conversation.order.pickup_code }}{% else %}General inquiry{% endif %}</span>
+            </div>
+          </div>
+          <span class="status-pill {% if conversation.active %}status-open{% else %}status-closed{% endif %}">{{ conversation.active|yesno:'Open,Closed' }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-panel">
+      <h3>No conversations yet</h3>
+      <p>Start a conversation if you need help with an order or product.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

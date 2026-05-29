@@ -1,0 +1,47 @@
+{% extends 'system/base.html' %}
+{% block title %}Admin Conversations{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Admin Conversations</h1><p>Review customer questions and order messages</p></div>
+<style>
+  .admin-messages-wrap { width: 100%; max-width: none; margin: 0; padding: 2rem clamp(1rem, 3vw, 2.5rem); }
+  .table-scroll { width: 100%; overflow-x: auto; }
+  .message-table { width: 100%; min-width: 900px; background: #fff; border: 1px solid #EDE9FE; border-radius: 16px; border-collapse: collapse; overflow: hidden; box-shadow: 0 2px 12px rgba(83,74,183,.06); }
+  .message-table th { background: #F8F7FF; color: #7C3AED; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: .9rem 1rem; text-align: left; border-bottom: 1px solid #EDE9FE; }
+  .message-table td { padding: .95rem 1rem; border-bottom: 1px solid #F8F7FF; color: #1E1B4B; vertical-align: middle; }
+  .message-table tr:last-child td { border-bottom: none; }
+  .subject-link { color: #1E1B4B; font-weight: 800; text-decoration: none; }
+  .subject-link:hover { color: #7C3AED; text-decoration: none; }
+  .muted { color: #777083; font-size: .82rem; }
+  .status-pill { display: inline-flex; border-radius: 999px; padding: .35rem .7rem; font-size: .74rem; font-weight: 800; white-space: nowrap; }
+  .status-open { background: #EEEDFE; color: #534AB7; }
+  .status-closed { background: #F1EFE8; color: #777083; }
+  .btn-view { display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; padding: .5rem .85rem; background: #534AB7; color: #fff; font-size: .8rem; font-weight: 800; text-decoration: none; }
+  .btn-view:hover { background: #1E1B4B; color: #fff; text-decoration: none; }
+</style>
+<div class="admin-messages-wrap">
+  <div class="table-scroll">
+    <table class="message-table">
+      <thead>
+        <tr><th>Subject</th><th>Customer</th><th>Order</th><th>Status</th><th>Started</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for conversation in conversations %}
+          <tr>
+            <td>
+              <a class="subject-link" href="{% url 'admin_conversation_detail' conversation.id %}">{{ conversation.subject }}</a>
+              <div class="muted">{{ conversation.messages.count }} message{{ conversation.messages.count|pluralize }}</div>
+            </td>
+            <td>{{ conversation.user.username }}</td>
+            <td>{% if conversation.order %}#{{ conversation.order.pickup_code }}{% else %}<span class="muted">General</span>{% endif %}</td>
+            <td><span class="status-pill {% if conversation.active %}status-open{% else %}status-closed{% endif %}">{{ conversation.active|yesno:'Open,Closed' }}</span></td>
+            <td class="muted">{{ conversation.created_at|date:'M d, Y g:i A' }}</td>
+            <td><a class="btn-view" href="{% url 'admin_conversation_detail' conversation.id %}">View</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" style="text-align:center;color:#777083;padding:2rem">No conversations available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

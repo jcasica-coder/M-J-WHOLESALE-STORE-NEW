@@ -1,0 +1,362 @@
+{% extends 'system/base.html' %}
+{% block title %}Manage Products - Admin{% endblock %}
+{% block content %}
+<div class="page-header admin-hero">
+  <div>
+    <span class="hero-kicker">Inventory Control</span>
+    <h1>Manage Products</h1>
+    <p>Update pack, sack, can, bottle, or individual stock, wholesale pricing, product photos, and store visibility from one polished workspace.</p>
+  </div>
+</div>
+
+<style>
+  .container {
+    background:
+      linear-gradient(180deg, #F7F8FC 0%, #EEF1F7 100%);
+  }
+
+  .admin-hero {
+    text-align: left;
+    padding-inline: clamp(1.5rem, 5vw, 4rem);
+    background:
+      linear-gradient(135deg, rgba(15, 23, 42, .96) 0%, rgba(47, 40, 124, .94) 58%, rgba(23, 111, 90, .9) 100%);
+    border-bottom: 1px solid #C9CEDA;
+  }
+  .admin-hero > div { max-width: 1180px; margin: 0 auto; width: 100%; }
+  .admin-hero p { color: #F2F0FF; font-size: 1.08rem; line-height: 1.55; max-width: 720px; }
+  .hero-kicker { display: inline-flex; margin-bottom: .65rem; padding: .45rem .85rem; border-radius: 999px; background: rgba(255,255,255,.18); color: #fff; font-size: .86rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; border: 1px solid rgba(255,255,255,.35); }
+
+  .admin-wrap {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    padding: 2rem clamp(1rem, 2.5vw, 2rem) 3.25rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    background:
+      linear-gradient(90deg, rgba(148, 163, 184, .16) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(148, 163, 184, .14) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .overview-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+  .metric-tile { position: relative; overflow: hidden; background: #fff; border: 1px solid #C9C3E6; border-radius: 8px; padding: 1.15rem 1.2rem; box-shadow: 0 16px 40px rgba(33,25,75,.07); }
+  .metric-tile::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #534AB7, #2F8D74); }
+  .metric-label { color: #49415F; font-size: .88rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; margin-bottom: .45rem; }
+  .metric-value { font-family: 'Playfair Display', serif; color: #21194b; font-size: 2rem; line-height: 1; font-weight: 700; }
+  .metric-note { color: #4F4A5F; font-size: 1rem; margin-top: .45rem; line-height: 1.45; }
+
+  .admin-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; align-items: start; }
+  .add-panel,
+  .admin-panel { background: rgba(255,255,255,.99); border: 1px solid #C9C3E6; border-radius: 8px; box-shadow: 0 22px 55px rgba(33,25,75,.08); overflow: hidden; }
+  .add-panel { max-width: 1220px; width: 100%; margin: 0 auto; }
+  .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.2rem 1.25rem; background: linear-gradient(135deg, #fff 0%, #F7F5FF 100%); border-bottom: 1px solid #E9E5F7; }
+  .panel-title { font-family: 'Playfair Display', serif; color: #21194b; font-size: 1.5rem; line-height: 1.15; }
+  .panel-sub { color: #4F4A5F; font-size: 1rem; margin-top: .35rem; line-height: 1.5; }
+  .staff-pill,
+  .product-count { display: inline-flex; align-items: center; white-space: nowrap; border-radius: 999px; font-size: .9rem; font-weight: 900; }
+  .staff-pill { padding: .5rem .8rem; background: #E8F7F1; color: #135E4D; border: 1px solid #9ED4C4; }
+  .product-count { gap: .45rem; padding: .6rem .9rem; background: #EEEDFE; color: #2F287C; border: 1px solid #CECBF6; }
+
+  .product-form-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: .85rem; padding: 1.25rem; }
+  .form-field { display: flex; flex-direction: column; gap: .45rem; }
+  .form-field label { color: #3F3857; font-size: .92rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+  .form-field input,
+  .form-field select,
+  .form-field textarea { width: 100%; min-height: 48px; border: 1.5px solid #BDB5DD; border-radius: 8px; background: #fff; color: #1F1F1D; font-family: 'DM Sans', sans-serif; font-size: 1rem; padding: .82rem .9rem; outline: none; transition: border-color .15s, box-shadow .15s, background .15s; }
+  .form-field textarea { resize: vertical; min-height: 112px; }
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus { border-color: #534AB7; box-shadow: 0 0 0 4px rgba(83,74,183,.22); background: #FEFEFF; }
+  .field-description,
+  .field-flavors,
+  .form-errors { grid-column: span 12; }
+  .field-category,
+  .field-price,
+  .field-unit,
+  .field-pack,
+  .field-stock,
+  .field-image,
+  .field-active,
+  .btn-add-item { grid-column: span 3; }
+  .field-name { grid-column: span 6; }
+  .field-active label { display: flex; flex-direction: row; align-items: center; gap: .65rem; min-height: 50px; padding: .82rem .9rem; border: 1.5px solid #BDB5DD; border-radius: 8px; background: #fff; text-transform: none; letter-spacing: 0; font-size: 1rem; color: #21194b; }
+  .field-active input { width: 1.1rem; height: 1.1rem; }
+  .form-errors { color: #7F1D1D; background: #FCEBEB; border: 1px solid #E08A8A; border-radius: 8px; padding: .9rem 1rem; font-size: 1rem; font-weight: 700; }
+  .btn-add-item { min-height: 50px; border: none; border-radius: 8px; background: linear-gradient(135deg, #4D3ED1, #176F5A); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 900; cursor: pointer; box-shadow: 0 14px 28px rgba(47,141,116,.22); transition: transform .18s, box-shadow .18s; }
+  .btn-add-item:hover { transform: translateY(-1px); box-shadow: 0 18px 34px rgba(83,74,183,.28); }
+  .btn-add-item:focus-visible,
+  .btn-save:focus-visible,
+  .btn-delete:focus-visible,
+  .products-table a:focus-visible { outline: 4px solid #F59E0B; outline-offset: 3px; }
+
+  .table-scroll { width: 100%; overflow-x: auto; }
+  .products-table { width: 100%; background: #fff; border-collapse: collapse; min-width: 1880px; margin: 0; }
+  .products-table th { position: sticky; top: 0; z-index: 1; background: #F1EEFF; color: #3F3857; font-size: .9rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; padding: 1rem; text-align: left; border-bottom: 2px solid #C9C3E6; }
+  .products-table td { padding: 1rem; color: #1F1F1D; border-bottom: 1px solid #E5E1F3; vertical-align: middle; font-size: 1rem; line-height: 1.45; }
+  .products-table tr:last-child td { border-bottom: none; }
+  .products-table tr:hover td { background: #F7F5FF; }
+  .product-name-cell { display: flex; align-items: center; gap: .85rem; min-width: 240px; }
+  .product-thumb { width: 64px; height: 64px; border-radius: 8px; background: linear-gradient(135deg, #F2EEFF, #D7F0E8); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; overflow: hidden; flex: 0 0 auto; border: 1px solid rgba(83,74,183,.22); }
+  .product-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .product-title { display: block; color: #21194b; font-size: 1.05rem; font-weight: 900; line-height: 1.3; }
+  .product-meta-line { display: block; color: #4F4A5F; font-size: .92rem; margin-top: .22rem; }
+  .image-warning { display: block; color: #7F1D1D; font-size: .9rem; font-weight: 800; margin-top: .32rem; }
+  .price-cell { color: #26215C; font-weight: 900; white-space: nowrap; }
+  .stock-count { display: inline-flex; justify-content: center; min-width: 46px; padding: .42rem .65rem; border-radius: 8px; background: #F2F0FA; color: #21194b; font-weight: 900; border: 1px solid #D9D4EA; }
+  .muted-cell { color: #343432; }
+  .inline-form { display: flex; align-items: center; gap: .45rem; }
+  .image-form { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(210px, 1.25fr) auto; gap: .45rem; align-items: center; min-width: 500px; }
+  .stock-input,
+  .details-input,
+  .image-input,
+  .url-input { width: 100%; border: 1.5px solid #BDB5DD; border-radius: 8px; background: #fff; color: #1F1F1D; font-family: 'DM Sans', sans-serif; outline: none; }
+  .stock-input { width: 82px; min-height: 44px; padding: .58rem .6rem; font-size: 1rem; text-align: center; }
+  .details-form { display: grid; grid-template-columns: minmax(180px, 1.4fr) minmax(100px, .8fr) minmax(92px, .65fr) minmax(90px, .6fr) minmax(170px, 1fr) auto; gap: .45rem; align-items: center; min-width: 820px; }
+  .details-input { min-height: 44px; padding: .58rem .65rem; font-size: 1rem; }
+  .details-price { max-width: 130px; }
+  .image-input,
+  .url-input { min-height: 44px; padding: .58rem .65rem; font-size: .95rem; }
+  .stock-input:focus,
+  .details-input:focus,
+  .image-input:focus,
+  .url-input:focus { border-color: #534AB7; box-shadow: 0 0 0 4px rgba(83,74,183,.22); }
+  .btn-save { min-height: 44px; padding: .62rem .9rem; background: #21194b; color: #fff; border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: .95rem; font-weight: 900; cursor: pointer; transition: transform .18s, background .18s, box-shadow .18s; box-shadow: 0 8px 18px rgba(33,25,75,.18); }
+  .btn-save:hover { background: #534AB7; transform: translateY(-1px); box-shadow: 0 12px 24px rgba(83,74,183,.24); }
+  .delete-form { min-width: 112px; }
+  .btn-delete { min-height: 44px; padding: .62rem .9rem; background: #B42318; color: #fff; border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: .95rem; font-weight: 900; cursor: pointer; transition: transform .18s, background .18s, box-shadow .18s; box-shadow: 0 8px 18px rgba(180,35,24,.18); }
+  .btn-delete:hover { background: #8F1D14; transform: translateY(-1px); box-shadow: 0 12px 24px rgba(180,35,24,.24); }
+  .empty-row { text-align: center; color: #4F4A5F; padding: 2.25rem !important; font-weight: 700; }
+  .products-table .badge { font-size: .9rem; font-weight: 900; padding: .45rem .75rem; border-radius: 999px; border: 1px solid currentColor; line-height: 1.2; }
+  .products-table .badge-purple { color: #2F287C; background: #EEEDFE; }
+  .products-table .badge-amber { color: #7A4300; background: #FFF0CC; }
+  .products-table .badge-red { color: #7F1D1D; background: #FCEBEB; }
+
+  @media (max-width: 980px) {
+    .overview-strip { grid-template-columns: 1fr; }
+    .field-category,
+    .field-price,
+    .field-unit,
+    .field-pack,
+    .field-stock,
+    .field-image,
+    .field-active,
+    .field-name,
+    .btn-add-item { grid-column: span 6; }
+  }
+  @media (max-width: 640px) {
+    .admin-hero { text-align: center; }
+    .admin-wrap { padding-inline: 1rem; }
+    .overview-strip { gap: .75rem; }
+    .panel-head { flex-direction: column; }
+    .product-count,
+    .staff-pill { align-self: flex-start; }
+    .field-category,
+    .field-price,
+    .field-unit,
+    .field-pack,
+    .field-stock,
+    .field-image,
+    .field-active,
+    .field-name,
+    .btn-add-item { grid-column: span 12; }
+  }
+</style>
+
+<div class="admin-wrap">
+  <div class="overview-strip">
+    <div class="metric-tile">
+      <div class="metric-label">Catalog Items</div>
+      <div class="metric-value">{{ products.count }}</div>
+      <div class="metric-note">Products listed in the system</div>
+    </div>
+    <div class="metric-tile">
+      <div class="metric-label">Stock Workflow</div>
+      <div class="metric-value">Fast</div>
+      <div class="metric-note">Inline updates without leaving the table</div>
+    </div>
+    <div class="metric-tile">
+      <div class="metric-label">Store Readiness</div>
+      <div class="metric-value">Live</div>
+      <div class="metric-note">Photos and stock statuses show instantly</div>
+    </div>
+  </div>
+
+  <div class="admin-grid">
+    {% if can_edit_operations %}<div class="add-panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Add New Item</div>
+          <div class="panel-sub">Create a wholesale item for buyers with unit type, price, pieces per unit, stock, and a product photo.</div>
+        </div>
+        <div class="staff-pill">Staff only</div>
+      </div>
+
+      <form method="POST" action="{% url 'admin_products' %}" enctype="multipart/form-data" class="product-form-grid">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_product">
+
+        {% if form.errors %}
+          <div class="form-errors">{{ form.errors }}</div>
+        {% endif %}
+
+        <div class="form-field field-category">
+          <label for="{{ form.category.id_for_label }}">Category</label>
+          {{ form.category }}
+        </div>
+        <div class="form-field field-name">
+          <label for="{{ form.name.id_for_label }}">Item Name</label>
+          {{ form.name }}
+        </div>
+        <div class="form-field field-description">
+          <label for="{{ form.description.id_for_label }}">Description</label>
+          {{ form.description }}
+        </div>
+        <div class="form-field field-flavors">
+          <label for="{{ form.flavors.id_for_label }}">Flavor Choices</label>
+          {{ form.flavors }}
+        </div>
+        <div class="form-field field-price">
+          <label for="{{ form.price.id_for_label }}">Unit Price</label>
+          {{ form.price }}
+        </div>
+        <div class="form-field field-unit">
+          <label for="{{ form.package_unit.id_for_label }}">Wholesale Unit</label>
+          {{ form.package_unit }}
+        </div>
+        <div class="form-field field-pack">
+          <label for="{{ form.pack_size.id_for_label }}">Pieces per Unit</label>
+          {{ form.pack_size }}
+        </div>
+        <div class="form-field field-stock">
+          <label for="{{ form.stock.id_for_label }}">Units in Stock</label>
+          {{ form.stock }}
+        </div>
+        <div class="form-field field-image">
+          <label for="{{ form.image_file.id_for_label }}">Upload Picture</label>
+          {{ form.image_file }}
+        </div>
+        <div class="form-field field-image">
+          <label for="{{ form.image_url.id_for_label }}">Picture URL</label>
+          {{ form.image_url }}
+        </div>
+        <div class="form-field field-active">
+          <label for="{{ form.is_active.id_for_label }}">{{ form.is_active }} Show in store</label>
+        </div>
+        <button type="submit" class="btn-add-item">Add Product</button>
+      </form>
+    </div>{% endif %}
+
+    <div class="admin-panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Inventory Overview</div>
+          <div class="panel-sub">Scan product health and make quick updates directly from the list.</div>
+        </div>
+        <div class="product-count">{{ products.count }} products</div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="products-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Unit Price</th>
+              <th>Unit</th>
+              <th>Units in Stock</th>
+              <th>Status</th>
+              {% if can_edit_operations %}
+                <th>Edit Unit Details</th>
+                <th>Update Unit Stock</th>
+                <th>Change Picture</th>
+                <th>Delete</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+            <tr>
+              <td>
+                <div class="product-name-cell">
+                  <div class="product-thumb">
+                    {% if product.browser_image_url %}<img src="{{ product.browser_image_url }}" alt="{{ product.name }}">
+                    {% else %}&#128722;{% endif %}
+                  </div>
+                  <span>
+                    <span class="product-title">{{ product.name }}</span>
+                    <span class="product-meta-line">ID #{{ product.id }}</span>
+                    {% if product.flavor_options %}
+                      <span class="product-meta-line">Flavors: {{ product.flavor_options|join:", " }}</span>
+                    {% endif %}
+                    {% if product.image_file and not product.image_is_browser_supported %}
+                      <span class="image-warning">HEIC is saved but cannot display. Replace with JPG/PNG.</span>
+                    {% endif %}
+                  </span>
+                </div>
+              </td>
+              <td class="muted-cell">{{ product.category.name }}</td>
+              <td class="price-cell">&#8369;{{ product.price }} / {{ product.unit_label }}</td>
+              <td class="muted-cell">{{ product.pack_label }}</td>
+              <td><span class="stock-count">{{ product.stock }}</span> {{ product.unit_label_plural }}</td>
+              <td>
+                {% if product.stock > 10 %}<span class="badge badge-purple">In Stock</span>
+                {% elif product.stock > 0 %}<span class="badge badge-amber">Low Stock</span>
+                {% else %}<span class="badge badge-red">Out of Stock</span>{% endif %}
+              </td>
+              {% if can_edit_operations %}<td>
+                <form method="POST" action="{% url 'admin_products' %}" class="details-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="update_details">
+                  <input type="hidden" name="product_id" value="{{ product.id }}">
+                  <input type="text" name="name" value="{{ product.name }}" class="details-input" aria-label="Product name" required>
+                  <input type="number" name="price" value="{{ product.price }}" min="0" step="0.01" class="details-input details-price" aria-label="Unit price" required>
+                  <select name="package_unit" class="details-input" aria-label="Wholesale unit" required>
+                    <option value="pack" {% if product.package_unit == 'pack' %}selected{% endif %}>Pack</option>
+                    <option value="sack" {% if product.package_unit == 'sack' %}selected{% endif %}>Sack</option>
+                    <option value="can" {% if product.package_unit == 'can' %}selected{% endif %}>Can</option>
+                    <option value="bottle" {% if product.package_unit == 'bottle' %}selected{% endif %}>Bottle</option>
+                    <option value="individual" {% if product.package_unit == 'individual' %}selected{% endif %}>Individual</option>
+                  </select>
+                  <input type="number" name="pack_size" value="{{ product.pack_size }}" min="1" class="details-input details-price" aria-label="Pieces per unit" required>
+                  <textarea name="flavors" class="details-input" rows="2" aria-label="Flavor choices" placeholder="Flavor choices">{{ product.flavors }}</textarea>
+                  <button type="submit" class="btn-save">Save</button>
+                </form>
+              </td>
+              <td>
+                <form method="POST" action="{% url 'admin_products' %}" class="inline-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="update_stock">
+                  <input type="hidden" name="product_id" value="{{ product.id }}">
+                  <input type="number" name="stock" value="{{ product.stock }}" min="0" class="stock-input" aria-label="Units in stock">
+                  <button type="submit" class="btn-save">Save</button>
+                </form>
+              </td>
+              <td>
+                <form method="POST" action="{% url 'admin_products' %}" enctype="multipart/form-data" class="image-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="update_image">
+                  <input type="hidden" name="product_id" value="{{ product.id }}">
+                  <input type="file" name="image_file" accept="image/*" class="image-input">
+                  <input type="url" name="image_url" placeholder="or paste picture URL" class="url-input">
+                  <button type="submit" class="btn-save">Update</button>
+                </form>
+              </td>
+              <td>
+                <form method="POST" action="{% url 'admin_products' %}" class="delete-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="delete_product">
+                  <input type="hidden" name="product_id" value="{{ product.id }}">
+                  <button type="submit" class="btn-delete" onclick="return confirm('Delete {{ product.name|escapejs }}? This cannot be undone.');">Delete</button>
+                </form>
+              </td>{% endif %}
+            </tr>
+            {% empty %}
+            <tr><td colspan="{% if can_edit_operations %}10{% else %}6{% endif %}" class="empty-row">No products found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

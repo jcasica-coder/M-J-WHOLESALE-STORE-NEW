@@ -1,0 +1,123 @@
+{% extends 'system/base.html' %}
+{% block title %}Owner Dashboard - M&J Wholesale Store{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Owner Dashboard</h1><p>Store overview, admin activity, and business controls</p></div>
+<style>
+  .owner-wrap { max-width: 1120px; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
+  .owner-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .owner-card { background: #fff; border: 1px solid #E0DEF0; border-radius: 12px; padding: 1.35rem; box-shadow: 0 16px 38px rgba(83,74,183,.08); }
+  .owner-card.primary { background: linear-gradient(135deg, #21194b, #534AB7); border-color: transparent; color: #fff; }
+  .owner-label { color: #756f86; font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin-bottom: .55rem; }
+  .owner-card.primary .owner-label { color: rgba(255,255,255,.7); }
+  .owner-value { font-family: 'Playfair Display', serif; color: #21194b; font-size: 2.25rem; line-height: 1; font-weight: 700; }
+  .owner-card.primary .owner-value { color: #fff; }
+  .owner-note { color: #756f86; font-size: .85rem; margin-top: .45rem; }
+  .owner-card.primary .owner-note { color: rgba(255,255,255,.72); }
+  .owner-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; margin-bottom: 1.5rem; }
+  .payment-settings { display: grid; grid-template-columns: 1fr auto; gap: .85rem; align-items: end; padding: 1.25rem; }
+  .payment-settings .form-group { margin-bottom: 0; }
+  .payment-settings .btn-primary { min-width: 150px; }
+  .owner-section { background: #fff; border: 1px solid #E0DEF0; border-radius: 12px; overflow: hidden; box-shadow: 0 16px 38px rgba(83,74,183,.06); }
+  .owner-section-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.25rem; border-bottom: 1px solid #F0EEF8; background: #FBFAFF; }
+  .owner-section-title { font-family: 'Playfair Display', serif; color: #21194b; font-size: 1.35rem; font-weight: 700; }
+  .owner-table { width: 100%; border-collapse: collapse; }
+  .owner-table th { color: #756f86; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-align: left; padding: .9rem 1.25rem; border-bottom: 1px solid #F0EEF8; }
+  .owner-table td { color: #2C2C2A; padding: .9rem 1.25rem; border-bottom: 1px solid #F8F7FF; font-size: .9rem; }
+  .owner-table tr:last-child td { border-bottom: none; }
+  @media (max-width: 780px) {
+    .owner-grid,
+    .owner-actions,
+    .payment-settings { grid-template-columns: 1fr; }
+    .owner-section { overflow-x: auto; }
+    .owner-table { min-width: 680px; }
+  }
+</style>
+<div class="owner-wrap">
+  <div class="owner-grid">
+    <div class="owner-card primary">
+      <div class="owner-label">Total Orders</div>
+      <div class="owner-value">{{ stats.total_orders }}</div>
+      <div class="owner-note">All customer orders in the system</div>
+    </div>
+    <div class="owner-card">
+      <div class="owner-label">Products</div>
+      <div class="owner-value">{{ stats.products }}</div>
+      <div class="owner-note">Items managed by admin staff</div>
+    </div>
+    <div class="owner-card">
+      <div class="owner-label">Admins</div>
+      <div class="owner-value">{{ stats.admins }}</div>
+      <div class="owner-note">Staff/admin accounts, excluding owner</div>
+    </div>
+    <div class="owner-card">
+      <div class="owner-label">Customers</div>
+      <div class="owner-value">{{ stats.customers }}</div>
+      <div class="owner-note">Regular customer accounts</div>
+    </div>
+    <div class="owner-card">
+      <div class="owner-label">Pending</div>
+      <div class="owner-value">{{ stats.pending }}</div>
+      <div class="owner-note">Orders waiting for processing</div>
+    </div>
+    <div class="owner-card">
+      <div class="owner-label">Ready</div>
+      <div class="owner-value">{{ stats.ready }}</div>
+      <div class="owner-note">Orders ready for pickup</div>
+    </div>
+  </div>
+
+  <div class="owner-actions">
+    <a class="btn-primary" href="{% url 'admin_order_list' %}">Manage Orders</a>
+    <a class="btn-primary" href="{% url 'admin_products' %}">Manage Products</a>
+    <a class="btn-primary" href="{% url 'admin_conversation_list' %}">View Messages</a>
+  </div>
+
+  <div class="owner-section" style="margin-bottom:1.5rem">
+    <div class="owner-section-head">
+      <div>
+        <div class="owner-section-title">GCash Payment Number</div>
+        <div class="owner-note">This is the number customers see when they choose GCash at checkout.</div>
+      </div>
+    </div>
+    <form method="POST" action="{% url 'owner_dashboard' %}" class="payment-settings">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label" for="owner_gcash_number">Owner GCash Number</label>
+        <input class="form-input" id="owner_gcash_number" name="owner_gcash_number" type="text" value="{{ owner_gcash_number }}" placeholder="e.g. 09171234567" required>
+      </div>
+      <button type="submit" class="btn-primary">Save Number</button>
+    </form>
+  </div>
+
+  <div class="owner-section">
+    <div class="owner-section-head">
+      <div class="owner-section-title">Recent Orders</div>
+      <a href="{% url 'admin_order_list' %}" class="btn-outline" style="max-width:160px">All Orders</a>
+    </div>
+    <table class="owner-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Customer</th>
+          <th>Status</th>
+          <th>Payment</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in recent_orders %}
+        <tr>
+          <td><a href="{% url 'admin_order_detail' order.id %}">{{ order.pickup_code }}</a></td>
+          <td>{{ order.customer_name }}</td>
+          <td>{{ order.get_status_display }}</td>
+          <td>{{ order.get_payment_method_display }}</td>
+          <td>&#8369;{{ order.get_total }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No orders yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

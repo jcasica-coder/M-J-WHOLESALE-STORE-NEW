@@ -1,0 +1,68 @@
+{% extends 'system/base.html' %}
+{% block title %}My Orders - M&J Wholesale Store{% endblock %}
+{% block content %}
+<div class="page-header"><h1>My Orders</h1><p>Track your order history and pickup status</p></div>
+<style>
+  .orders-wrap { max-width: 940px; margin: 2.75rem auto; padding: 0 1.5rem; }
+  .order-card { background: #fff; border-radius: 18px; border: 1px solid #EDE9FE; padding: 2rem 2.25rem; margin-bottom: 1.35rem; transition: box-shadow .2s, transform .2s; box-shadow: 0 8px 28px rgba(83,74,183,0.08); }
+  .order-card:hover { box-shadow: 0 14px 36px rgba(83,74,183,0.14); transform: translateY(-2px); }
+  .order-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.15rem; flex-wrap: wrap; gap: 1rem; }
+  .order-code { font-family: 'Cormorant Garamond', serif; font-size: 1.65rem; font-weight: 700; color: #1E1B4B; line-height: 1.1; }
+  .order-date { font-size: .95rem; color: #888780; margin-top: .35rem; }
+  .order-preview { font-size: 1.08rem; color: #5F5E5A; margin-bottom: 1.25rem; line-height: 1.6; }
+  .order-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+  .order-total { font-family: 'Cormorant Garamond', serif; font-size: 1.55rem; font-weight: 700; color: #1E1B4B; }
+  .order-actions { display: flex; align-items: center; gap: .75rem; }
+  .btn-detail { font-size: .95rem; color: #7C3AED; text-decoration: none; padding: .65rem 1.15rem; border: 1.5px solid #EDE9FE; border-radius: 10px; transition: all .15s; font-weight: 700; }
+  .btn-detail:hover { background: #EDE9FE; border-color: #C4B5FD; }
+  .order-card .badge { font-size: .82rem; padding: 7px 13px; }
+  @media (max-width: 640px) {
+    .orders-wrap { margin: 1.75rem auto; padding: 0 1rem; }
+    .order-card { padding: 1.5rem; }
+    .order-code { font-size: 1.4rem; }
+    .order-bottom, .order-actions { align-items: stretch; flex-direction: column; width: 100%; }
+    .btn-detail { width: 100%; text-align: center; }
+  }
+  .empty-orders { text-align: center; padding: 4rem 2rem; background: #fff; border-radius: 18px; border: 1px solid #EDE9FE; }
+  .empty-orders .icon { font-size: 3.5rem; margin-bottom: 1rem; display: block; }
+  .empty-orders h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; color: #1E1B4B; margin-bottom: .5rem; }
+  .empty-orders p { color: #888780; margin-bottom: 1.5rem; font-size: .9rem; }
+</style>
+<div class="orders-wrap">
+  {% if orders %}
+    {% for order in orders %}
+    <div class="order-card">
+      <div class="order-top">
+        <div>
+          <div class="order-code"># {{ order.pickup_code }}</div>
+          <div class="order-date">{{ order.created_at|date:"F d, Y · g:i A" }}</div>
+        </div>
+        {% if order.status == 'pending' %}<span class="badge badge-amber">Pending</span>
+        {% elif order.status == 'ready' %}<span class="badge badge-purple">Ready for Pickup</span>
+        {% elif order.status == 'picked_up' %}<span class="badge badge-green">Picked Up</span>
+        {% else %}<span class="badge badge-gray">{{ order.get_status_display }}</span>{% endif %}
+      </div>
+      <div class="order-preview">
+        {% for item in order.items.all|slice:":3" %}{{ item.product.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        {% if order.items.count > 3 %} +{{ order.items.count|add:"-3" }} more{% endif %}
+      </div>
+      <div class="order-bottom">
+        <span class="order-total">₱{{ order.get_total }}</span>
+        <div class="order-actions">
+          {% if order.payment_status == 'paid' %}<span class="badge badge-green">Paid</span>
+          {% else %}<span class="badge badge-amber">Unpaid</span>{% endif %}
+          <a href="{% url 'order_detail' order.id %}" class="btn-detail">View Details →</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-orders">
+      <span class="icon">📋</span>
+      <h3>No orders yet</h3>
+      <p>You haven't placed any orders yet. Start shopping!</p>
+      <a href="{% url 'home' %}" class="btn-primary" style="max-width:200px;margin:0 auto">Start Shopping</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

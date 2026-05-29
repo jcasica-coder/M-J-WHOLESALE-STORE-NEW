@@ -1,0 +1,134 @@
+{% extends 'system/base.html' %}
+{% block title %}Order Complete - M&J Wholesale Store{% endblock %}
+{% block content %}
+<style>
+  .complete-wrap {
+    min-height: calc(100vh - 230px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+    text-align: center;
+  }
+  .complete-card {
+    width: min(100%, 620px);
+    background: #fff;
+    border: 1px solid #E0DEF0;
+    border-radius: 18px;
+    padding: clamp(1.75rem, 4vw, 2.5rem);
+    box-shadow: 0 22px 55px rgba(83,74,183,0.1);
+  }
+  .complete-mark {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1.1rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #534AB7, #7C3AED);
+    color: #fff;
+    font-size: 1.7rem;
+    font-weight: 800;
+    box-shadow: 0 12px 26px rgba(124,58,237,0.26);
+  }
+  .complete-card h1 {
+    font-family: 'Playfair Display', serif;
+    color: #1E1B4B;
+    font-size: clamp(2.2rem, 5vw, 3rem);
+    font-weight: 700;
+    margin-bottom: .45rem;
+  }
+  .complete-copy {
+    color: #5F5E5A;
+    font-size: 1.08rem;
+    font-weight: 400;
+    margin-bottom: 1.4rem;
+    line-height: 1.6;
+  }
+  .complete-details {
+    display: grid;
+    gap: .75rem;
+    margin: 1.4rem auto;
+    text-align: left;
+  }
+  .detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .85rem 1rem;
+    border: 1px solid #F0EEF8;
+    border-radius: 12px;
+    background: #FBFAFF;
+  }
+  .detail-row .label {
+    color: #756f86;
+    font-size: .9rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .detail-row .value {
+    color: #1E1B4B;
+    font-size: 1.08rem;
+    font-weight: 500;
+    text-align: right;
+  }
+  .pickup-value {
+    font-family: 'Playfair Display', serif;
+    letter-spacing: .12em;
+    font-size: 1.45rem;
+    font-weight: 600;
+  }
+  .complete-actions {
+    display: grid;
+    gap: .75rem;
+    max-width: 280px;
+    margin: 1.35rem auto 0;
+  }
+  .complete-actions .btn-primary,
+  .complete-actions .btn-outline {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  @media (max-width: 520px) {
+    .detail-row {
+      align-items: flex-start;
+      flex-direction: column;
+      text-align: left;
+    }
+    .detail-row .value {
+      text-align: left;
+    }
+  }
+</style>
+
+<div class="complete-wrap">
+  <div class="complete-card">
+    <div class="complete-mark">&#10003;</div>
+    <h1>Order Complete</h1>
+    <p class="complete-copy">Your order has been placed successfully. Please keep your pickup code for claiming your order.</p>
+
+    <div class="complete-details">
+      <div class="detail-row">
+        <span class="label">Order Number</span>
+        <span class="value">#{{ order.id }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Pickup Code</span>
+        <span class="value pickup-value">{{ order.pickup_code }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Status</span>
+        <span class="value">{{ order.get_status_display }}</span>
+      </div>
+    </div>
+
+    <div class="complete-actions">
+      <a class="btn-primary" href="{% url 'order_detail' order.id %}">View Order Details</a>
+      <a class="btn-outline" href="{% url 'home' %}">Continue Shopping</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

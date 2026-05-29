@@ -1,0 +1,39 @@
+{% extends 'system/base.html' %}
+{% block title %}Customer Sign Up - M&J Wholesale Store{% endblock %}
+{% block content %}
+<style>
+  .auth-wrap { min-height: calc(100vh - 120px); display: flex; align-items: center; justify-content: center; padding: 2rem 1.5rem; background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%); }
+  .auth-card { background: #fff; border-radius: 24px; border: 1px solid #EDE9FE; padding: 2.75rem; width: 100%; max-width: 420px; box-shadow: 0 24px 64px rgba(30,27,75,0.3); }
+  .auth-icon { text-align: center; margin-bottom: 2rem; }
+  .auth-icon .emoji { font-size: 2.75rem; display: block; margin-bottom: .65rem; }
+  .auth-icon h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; color: #1E1B4B; font-weight: 700; }
+  .auth-icon p { font-size: .875rem; color: #888780; margin-top: .3rem; }
+  .auth-footer { text-align: center; margin-top: 1.5rem; font-size: .875rem; color: #5F5E5A; }
+  .auth-footer a { color: #7C3AED; text-decoration: none; font-weight: 600; }
+  .auth-footer a:hover { text-decoration: underline; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+  .error-box { background: #FEE2E2; color: #7F1D1D; border: 1px solid #FECACA; border-radius: 10px; padding: .75rem 1rem; font-size: .875rem; margin-bottom: 1rem; }
+</style>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-icon">
+      <span class="emoji">✨</span>
+      <h2>Create Customer Account</h2>
+      <p>Make your own account to buy and track orders</p>
+    </div>
+    <form method="POST" action="{% url 'signup' %}">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">First Name</label><input class="form-input" type="text" name="first_name" placeholder="Juan" value="{{ request.POST.first_name }}"></div>
+        <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" type="text" name="last_name" placeholder="Cruz" value="{{ request.POST.last_name }}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Username</label><input class="form-input" type="text" name="username" placeholder="Choose a username" value="{{ request.POST.username }}" required autocomplete="username"></div>
+      <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" name="password1" placeholder="Create a password" required autocomplete="new-password"></div>
+      <div class="form-group"><label class="form-label">Confirm Password</label><input class="form-input" type="password" name="password2" placeholder="Repeat your password" required autocomplete="new-password"></div>
+      {% if form.errors %}<div class="error-box">{% for field, errors in form.errors.items %}{% for error in errors %}{{ error }} {% endfor %}{% endfor %}</div>{% endif %}
+      <button type="submit" class="btn-primary">Create Account →</button>
+    </form>
+    <div class="auth-footer">Already have an account? <a href="{% url 'login' %}">Sign in</a></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'system/base.html' %}
+{% block title %}Payment - M&J Wholesale Store{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Confirm Payment</h1><p>Review and confirm your order</p></div>
+<style>
+  .payment-wrap { max-width: 540px; margin: 2rem auto; padding: 0 1.5rem; }
+  .code-card { background: linear-gradient(135deg, #1E1B4B, #7C3AED); border-radius: 20px; padding: 2rem; text-align: center; margin-bottom: 1.25rem; color: #fff; box-shadow: 0 12px 40px rgba(124,58,237,0.35); position: relative; overflow: hidden; }
+  .code-card::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 32px 32px; }
+  .code-label { font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; color: rgba(255,255,255,.55); margin-bottom: .6rem; position: relative; font-weight: 700; }
+  .code-val { font-family: 'Cormorant Garamond', serif; font-size: 3rem; letter-spacing: .2em; font-weight: 700; margin-bottom: .5rem; position: relative; }
+  .code-hint { font-size: .8rem; color: rgba(255,255,255,.5); position: relative; }
+  .info-card { background: #fff; border-radius: 16px; border: 1px solid #EDE9FE; padding: 1.25rem 1.5rem; margin-bottom: 1rem; box-shadow: 0 2px 12px rgba(83,74,183,0.06); }
+  .info-label { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #7C3AED; margin-bottom: .85rem; }
+  .info-row { display: flex; justify-content: space-between; padding: .45rem 0; border-bottom: 1px solid #F8F7FF; font-size: .875rem; }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .k { color: #5F5E5A; }
+  .info-row .v { color: #1E1B4B; font-weight: 500; }
+  .item-row { display: flex; justify-content: space-between; padding: .45rem 0; border-bottom: 1px solid #F8F7FF; font-size: .875rem; }
+  .item-row:last-child { border-bottom: none; }
+  .item-row .n { color: #5F5E5A; }
+  .item-row .p { color: #1E1B4B; font-weight: 500; }
+  .total-row { display: flex; justify-content: space-between; align-items: center; padding-top: .85rem; border-top: 1.5px solid #EDE9FE; margin-top: .25rem; }
+  .total-row .l { font-size: 1rem; font-weight: 600; }
+  .total-row .v { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 700; color: #1E1B4B; }
+</style>
+<div class="payment-wrap">
+  <div class="code-card">
+    <div class="code-label">Your Pickup Code</div>
+    <div class="code-val">{{ order.pickup_code }}</div>
+    <div class="code-hint">Show this code when picking up your order</div>
+  </div>
+  <div class="info-card">
+    <div class="info-label">Customer Details</div>
+    <div class="info-row"><span class="k">Name</span><span class="v">{{ order.customer_name }}</span></div>
+    <div class="info-row"><span class="k">Phone</span><span class="v">{{ order.customer_phone }}</span></div>
+    <div class="info-row"><span class="k">Payment</span><span class="v">{{ order.get_payment_method_display }}</span></div>
+    <div class="info-row"><span class="k">Status</span><span class="v"><span class="badge badge-amber">{{ order.get_status_display }}</span></span></div>
+  </div>
+  <div class="info-card">
+    <div class="info-label">Items Ordered</div>
+    {% for item in order.items.all %}
+    {% if item.flavor %}<div class="item-row"><span class="n">Flavor: {{ item.flavor }}</span><span></span></div>{% endif %}
+    <div class="item-row"><span class="n">{{ item.product.name }} ×{{ item.quantity }} {{ item.product.unit_label_plural }}</span><span class="p">₱{{ item.price }}</span></div>
+    {% endfor %}
+    <div class="total-row"><span class="l">Total</span><span class="v">₱{{ order.get_total }}</span></div>
+  </div>
+  <form method="POST" action="{% url 'payment_confirmation' order.id %}">
+    {% csrf_token %}
+    <button type="submit" name="confirm" class="btn-primary">Confirm Payment ✓</button>
+  </form>
+  <a href="{% url 'home' %}" class="btn-outline" style="margin-top:.65rem">Continue Shopping</a>
+</div>
+{% endblock %}

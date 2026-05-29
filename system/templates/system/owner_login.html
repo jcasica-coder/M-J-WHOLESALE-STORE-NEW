@@ -1,0 +1,98 @@
+{% extends 'system/base.html' %}
+{% block title %}Owner Login - M&J Wholesale Store{% endblock %}
+{% block content %}
+<style>
+  .owner-auth {
+    min-height: calc(100vh - 120px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.25rem;
+    background: linear-gradient(135deg, #0d0a21 0%, #2f1f66 100%);
+  }
+  .owner-card {
+    width: 100%;
+    max-width: 460px;
+    background: #fff;
+    border: 1px solid #E0DEF0;
+    border-radius: 18px;
+    padding: clamp(2rem, 5vw, 2.75rem);
+    box-shadow: 0 24px 64px rgba(13,10,33,0.35);
+  }
+  .owner-head {
+    text-align: center;
+    margin-bottom: 1.75rem;
+  }
+  .owner-head h1 {
+    font-family: 'Playfair Display', serif;
+    color: #1E1B4B;
+    font-size: clamp(2.15rem, 6vw, 2.65rem);
+    margin-bottom: .35rem;
+    line-height: 1.1;
+  }
+  .owner-head p {
+    color: #5F5E5A;
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+  .owner-card .form-label {
+    font-size: .9rem;
+    color: #3f3b52;
+  }
+  .owner-card .form-input {
+    min-height: 52px;
+    font-size: 1rem;
+  }
+  .owner-card .btn-primary,
+  .owner-card .btn-outline {
+    min-height: 48px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .error-box {
+    background: #FEE2E2;
+    color: #7F1D1D;
+    border: 1px solid #FECACA;
+    border-radius: 10px;
+    padding: .75rem 1rem;
+    font-size: .95rem;
+    line-height: 1.45;
+    margin-bottom: 1rem;
+  }
+  .owner-links {
+    display: grid;
+    gap: .65rem;
+    margin-top: 1rem;
+  }
+  @media (max-width: 480px) {
+    .owner-card {
+      border-radius: 14px;
+    }
+  }
+</style>
+<div class="owner-auth">
+  <div class="owner-card">
+    <div class="owner-head">
+      <h1>Owner Login</h1>
+      <p>Access owner-level store controls.</p>
+    </div>
+    <form method="POST" action="{% url 'owner_login' %}">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" type="text" name="username" placeholder="Owner username" autocomplete="username" required autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" name="password" placeholder="Owner password" autocomplete="current-password" required>
+      </div>
+      {% if form.errors %}<div class="error-box">Invalid owner username or password.</div>{% endif %}
+      <button type="submit" class="btn-primary">Login as Owner</button>
+    </form>
+    <div class="owner-links">
+      <a href="{% url 'login' %}" class="btn-outline">Customer Login</a>
+      <a href="{% url 'admin_login' %}" class="btn-outline">Admin Login</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

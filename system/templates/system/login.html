@@ -1,0 +1,45 @@
+{% extends 'system/base.html' %}
+{% block title %}Customer Login - M&J Wholesale Store{% endblock %}
+{% block content %}
+<style>
+  .auth-wrap { min-height: calc(100vh - 120px); display: flex; align-items: center; justify-content: center; padding: 2.5rem 1.25rem; background: linear-gradient(135deg, #1E1B4B 0%, #312E81 100%); }
+  .auth-card { background: #fff; border-radius: 18px; border: 1px solid #EDE9FE; padding: clamp(2rem, 5vw, 2.75rem); width: 100%; max-width: 460px; box-shadow: 0 24px 64px rgba(30,27,75,0.3); }
+  .auth-icon { text-align: center; margin-bottom: 2rem; }
+  .auth-icon .emoji { font-size: 2.75rem; display: block; margin-bottom: .65rem; }
+  .auth-icon h2 { font-family: 'Playfair Display', serif; font-size: clamp(2.15rem, 6vw, 2.65rem); line-height: 1.1; color: #1E1B4B; font-weight: 700; }
+  .auth-icon p { font-size: 1.05rem; line-height: 1.6; color: #5F5E5A; margin-top: .3rem; }
+  .auth-card .form-label { font-size: .9rem; color: #3f3b52; }
+  .auth-card .form-input { min-height: 52px; font-size: 1rem; }
+  .auth-card .btn-primary,
+  .auth-card .btn-outline { min-height: 48px; font-size: 1rem; font-weight: 700; }
+  .auth-footer { text-align: center; margin-top: 1.5rem; font-size: .98rem; line-height: 1.5; color: #5F5E5A; }
+  .auth-footer a { color: #7C3AED; text-decoration: none; font-weight: 600; }
+  .auth-footer a:hover { text-decoration: underline; }
+  .divider { display: flex; align-items: center; gap: .75rem; margin: 1.25rem 0; }
+  .divider span { font-size: .86rem; color: #756f86; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #EDE9FE; }
+  .error-box { background: #FEE2E2; color: #7F1D1D; border: 1px solid #FECACA; border-radius: 10px; padding: .75rem 1rem; font-size: .95rem; line-height: 1.45; margin-bottom: 1rem; }
+  @media (max-width: 480px) {
+    .auth-card { border-radius: 14px; }
+  }
+</style>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-icon">
+      <span class="emoji">🛒</span>
+      <h2>Customer Login</h2>
+      <p>Sign in with your own customer account</p>
+    </div>
+    <form method="POST" action="{% url 'login' %}">
+      {% csrf_token %}
+      <div class="form-group"><label class="form-label">Username</label><input class="form-input" type="text" name="username" placeholder="Your username" autocomplete="username" required autofocus></div>
+      <div class="form-group"><label class="form-label">Password</label><input class="form-input" type="password" name="password" placeholder="Your password" autocomplete="current-password" required></div>
+      {% if form.errors %}<div class="error-box">Invalid username or password. Please try again.</div>{% endif %}
+      <button type="submit" class="btn-primary">Sign In as Customer</button>
+    </form>
+    <div class="divider"><span>or</span></div>
+    <a href="{% url 'home' %}" class="btn-outline">Continue as Guest</a>
+    <div class="auth-footer">New customer? <a href="{% url 'signup' %}">Create your own account</a></div>
+  </div>
+</div>
+{% endblock %}

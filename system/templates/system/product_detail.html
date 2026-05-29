@@ -1,0 +1,168 @@
+{% extends 'system/base.html' %}
+{% block title %}{{ product.name }} - M&J Wholesale Store{% endblock %}
+{% block content %}
+<style>
+  .product-page { max-width: 1180px; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+  .crumbs { display: flex; align-items: center; gap: .55rem; color: #777083; font-size: .86rem; margin-bottom: 1.25rem; }
+  .crumbs a { color: #534AB7; text-decoration: none; font-weight: 700; }
+  .detail-shell { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, .86fr); gap: 2rem; align-items: start; }
+  .gallery-card,
+  .purchase-card,
+  .info-card { background: rgba(255,255,255,.94); border: 1px solid #E0DEF0; border-radius: 24px; box-shadow: 0 22px 55px rgba(33,25,75,.09); overflow: hidden; }
+  .product-visual { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 30% 20%, #fff 0%, transparent 25%), linear-gradient(135deg, #F3F0FF 0%, #D7D0FA 100%); }
+  .product-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .visual-placeholder { font-size: 5rem; color: #6d35e8; }
+  .gallery-caption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border-top: 1px solid #EEEAF9; color: #777083; font-size: .88rem; }
+  .category-pill { display: inline-flex; align-items: center; gap: .45rem; width: fit-content; padding: .42rem .75rem; border-radius: 999px; background: #EEEDFE; color: #534AB7; font-size: .76rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+  .purchase-card { padding: 1.75rem; }
+  .product-title { font-family: 'Playfair Display', serif; font-size: clamp(2.1rem, 4vw, 3.4rem); line-height: 1.02; color: #201a4e; margin: 1rem 0 .85rem; }
+  .product-copy { color: #686275; font-size: 1rem; line-height: 1.7; margin-bottom: 1.35rem; }
+  .price-row { display: flex; align-items: end; justify-content: space-between; gap: 1rem; padding: 1.15rem 0; border-top: 1px solid #EEEAF9; border-bottom: 1px solid #EEEAF9; margin-bottom: 1.25rem; }
+  .price-label { color: #888196; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .price-value { color: #21194b; font-size: 2rem; font-weight: 900; letter-spacing: 0; }
+  .stock-badge { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .8rem; border-radius: 999px; font-size: .82rem; font-weight: 900; white-space: nowrap; }
+  .stock-ok { background: #EEEDFE; color: #534AB7; }
+  .stock-low { background: #FAEEDA; color: #9A5B08; }
+  .stock-out { background: #FCEBEB; color: #A32D2D; }
+  .detail-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-bottom: 1.25rem; }
+  .stat { background: #F8F6FF; border: 1px solid #E7E2F7; border-radius: 16px; padding: .9rem; }
+  .stat-label { color: #888196; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .28rem; }
+  .stat-value { color: #21194b; font-weight: 900; font-size: .95rem; }
+  .flavor-field { margin: 0 0 1.25rem; padding: 1rem; border: 1px solid #E7E2F7; border-radius: 16px; background: #F8F6FF; }
+  .flavor-field legend { color: #3F3857; font-size: .78rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .7rem; padding: 0; }
+  .flavor-options { display: grid; gap: .65rem; }
+  .flavor-option { display: grid; grid-template-columns: minmax(0, 1fr) 82px; align-items: center; gap: .75rem; min-height: 48px; border: 1.5px solid #CEC7F7; border-radius: 12px; background: #fff; color: #21194b; padding: .6rem .75rem; }
+  .flavor-name { font-size: .92rem; font-weight: 900; overflow-wrap: anywhere; }
+  .flavor-option input[type="number"],
+  .quantity-input { width: 100%; min-height: 38px; border: 1.5px solid #CEC7F7; border-radius: 10px; background: #fff; color: #21194b; font-family: 'DM Sans', sans-serif; font-weight: 900; text-align: center; outline: none; }
+  .flavor-option input[type="number"]:focus,
+  .quantity-input:focus { border-color: #534AB7; box-shadow: 0 0 0 4px rgba(83,74,183,.18); }
+  .quantity-field { margin: 0 0 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr) 90px; align-items: center; gap: .75rem; padding: 1rem; border: 1px solid #E7E2F7; border-radius: 16px; background: #F8F6FF; color: #3F3857; font-size: .82rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+  .purchase-form { display: block; }
+  .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
+  .action-row form { display: block; width: 100%; }
+  .btn-add,
+  .btn-back { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 14px; font-family: 'DM Sans', sans-serif; font-size: .94rem; font-weight: 900; text-decoration: none; cursor: pointer; transition: transform .18s, box-shadow .18s, background .18s; }
+  .btn-add { width: 100%; border: none; color: #fff; background: linear-gradient(135deg, #8a63ff, #534AB7); box-shadow: 0 14px 30px rgba(83,74,183,.28); }
+  .btn-add:hover { transform: translateY(-1px); box-shadow: 0 18px 36px rgba(83,74,183,.36); }
+  .btn-add:disabled { background: #D3D1C7; color: #888780; box-shadow: none; cursor: not-allowed; }
+  .btn-back { color: #534AB7; border: 1.5px solid #CEC7F7; background: #fff; }
+  .btn-back:hover { background: #F4F1FF; text-decoration: none; }
+  .info-card { margin-top: 1rem; padding: 1.25rem; }
+  .info-row { display: flex; align-items: center; gap: .85rem; padding: .85rem 0; border-bottom: 1px solid #F0EEF8; color: #5F5E5A; }
+  .info-row:last-child { border-bottom: none; }
+  .info-icon { width: 38px; height: 38px; border-radius: 13px; background: #EEEDFE; color: #534AB7; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+  .info-row strong { display: block; color: #21194b; margin-bottom: .12rem; }
+  @media (max-width: 860px) {
+    .detail-shell { grid-template-columns: 1fr; }
+    .action-row,
+    .detail-stats { grid-template-columns: 1fr; }
+  }
+</style>
+
+<main class="product-page">
+  <div class="crumbs">
+    <a href="{% url 'home' %}">Products</a>
+    <span>/</span>
+    <span>{{ product.category.name }}</span>
+  </div>
+
+  <section class="detail-shell">
+    <div>
+      <div class="gallery-card">
+        <div class="product-visual">
+          {% if product.browser_image_url %}
+            <img src="{{ product.browser_image_url }}" alt="{{ product.name }}">
+          {% else %}
+            <div class="visual-placeholder">&#128722;</div>
+          {% endif %}
+        </div>
+        <div class="gallery-caption">
+          <span>Wholesale units prepared after order confirmation</span>
+          <span>{{ product.category.name }}</span>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-row">
+          <span class="info-icon">&#9889;</span>
+          <span><strong>Same-day preparation</strong>Staff will prepare available items for pickup.</span>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">&#128241;</span>
+          <span><strong>Pickup updates</strong>Order status and pickup details are easy to track.</span>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">&#128179;</span>
+          <span><strong>Flexible payment</strong>GCash and cash payments are accepted.</span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="purchase-card">
+      <span class="category-pill">{{ product.category.name }}</span>
+      <h1 class="product-title">{{ product.name }}</h1>
+      <p class="product-copy">{{ product.description|default:"A wholesale item available for reservation and in-store pickup at M&J Wholesale Store." }}</p>
+
+      <div class="price-row">
+        <div>
+          <div class="price-label">{{ product.unit_label|title }} Price</div>
+          <div class="price-value">&#8369;{{ product.price }}</div>
+        </div>
+        {% if product.stock > 10 %}<span class="stock-badge stock-ok">In Stock</span>
+        {% elif product.stock > 0 %}<span class="stock-badge stock-low">Low Stock</span>
+        {% else %}<span class="stock-badge stock-out">Out of Stock</span>{% endif %}
+      </div>
+
+      <div class="detail-stats">
+        <div class="stat">
+          <div class="stat-label">Available</div>
+          <div class="stat-value">{{ product.stock }} {{ product.unit_label_plural }}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Unit Size</div>
+          <div class="stat-value">{{ product.pack_label }}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Pickup</div>
+          <div class="stat-value">In store</div>
+        </div>
+      </div>
+
+      {% if product.stock > 0 %}
+        <form method="POST" action="{% url 'add_to_cart' product.id %}" class="purchase-form">
+          {% csrf_token %}
+          {% if product.flavor_options %}
+            <fieldset class="flavor-field">
+              <legend>Choose Flavor Quantities</legend>
+              <div class="flavor-options">
+                {% for flavor in product.flavor_options %}
+                  <label class="flavor-option">
+                    <span class="flavor-name">{{ flavor }}</span>
+                    <input type="hidden" name="flavor_name" value="{{ flavor }}">
+                    <input type="number" name="flavor_quantity" min="0" max="{{ product.stock }}" value="0" aria-label="{{ flavor }} quantity">
+                  </label>
+                {% endfor %}
+              </div>
+            </fieldset>
+          {% else %}
+            <label class="quantity-field">
+              <span>Quantity</span>
+              <input class="quantity-input" type="number" name="quantity" min="1" max="{{ product.stock }}" value="1" aria-label="{{ product.name }} quantity">
+            </label>
+          {% endif %}
+          <div class="action-row">
+            <button class="btn-add" type="submit">Add to Cart</button>
+            <a class="btn-back" href="{% url 'home' %}">Back to Products</a>
+          </div>
+        </form>
+      {% else %}
+        <div class="action-row">
+          <button class="btn-add" type="button" disabled>Out of Stock</button>
+          <a class="btn-back" href="{% url 'home' %}">Back to Products</a>
+        </div>
+      {% endif %}
+    </aside>
+  </section>
+</main>
+{% endblock %}

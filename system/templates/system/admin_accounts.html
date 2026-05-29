@@ -1,0 +1,45 @@
+{% extends 'system/base.html' %}
+{% block title %}Staff Accounts - Admin{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Staff Accounts</h1><p>Create owner or staff accounts for the store</p></div>
+<style>
+  .accounts-wrap { max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem 3rem; display: grid; grid-template-columns: 360px 1fr; gap: 1.25rem; align-items: start; }
+  .account-panel { background: #fff; border: 1px solid #E0DEF0; border-radius: 12px; padding: 1.25rem; box-shadow: 0 16px 38px rgba(83,74,183,.08); }
+  .panel-title { font-family: 'Playfair Display', serif; color: #21194b; font-size: 1.35rem; margin-bottom: 1rem; }
+  .account-panel form p { margin-bottom: .85rem; }
+  .account-panel label { display: block; color: #756f86; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .35rem; }
+  .account-panel input,
+  .account-panel select { width: 100%; border: 1px solid #DAD4EF; border-radius: 8px; padding: .72rem .8rem; font-family: 'DM Sans', sans-serif; }
+  .account-table { width: 100%; border-collapse: collapse; }
+  .account-table th { color: #756f86; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-align: left; padding: .8rem; border-bottom: 1px solid #F0EEF8; }
+  .account-table td { padding: .85rem .8rem; border-bottom: 1px solid #F8F7FF; font-size: .9rem; }
+  @media (max-width: 820px) { .accounts-wrap { grid-template-columns: 1fr; } }
+</style>
+<div class="accounts-wrap">
+  <div class="account-panel">
+    <div class="panel-title">Add Account</div>
+    <form method="POST" action="{% url 'admin_accounts' %}">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn-primary">Create Account</button>
+    </form>
+  </div>
+  <div class="account-panel">
+    <div class="panel-title">Owner and Staff Users</div>
+    <table class="account-table">
+      <thead><tr><th>Username</th><th>Name</th><th>Role</th></tr></thead>
+      <tbody>
+        {% for account in users %}
+        <tr>
+          <td>{{ account.username }}</td>
+          <td>{{ account.get_full_name|default:"-" }}</td>
+          <td>{% if account.is_superuser %}<span class="badge badge-purple">Owner</span>{% else %}<span class="badge badge-amber">Staff/Admin</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No staff accounts yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

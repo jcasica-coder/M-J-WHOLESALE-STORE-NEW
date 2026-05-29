@@ -1,0 +1,113 @@
+{% extends 'system/base.html' %}
+{% block title %}Admin Login - M&J Wholesale Store{% endblock %}
+{% block content %}
+<style>
+  .admin-auth {
+    min-height: calc(100vh - 120px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.25rem;
+    background:
+      radial-gradient(circle at top left, rgba(124,58,237,.18), transparent 28rem),
+      linear-gradient(135deg, #111028 0%, #2d2467 100%);
+  }
+  .admin-card {
+    width: 100%;
+    max-width: 460px;
+    background: #fff;
+    border: 1px solid #E0DEF0;
+    border-radius: 18px;
+    padding: clamp(2rem, 5vw, 2.75rem);
+    box-shadow: 0 24px 64px rgba(13,10,33,0.35);
+  }
+  .admin-head {
+    text-align: center;
+    margin-bottom: 1.75rem;
+  }
+  .admin-badge {
+    display: inline-flex;
+    margin-bottom: .85rem;
+    padding: .35rem .75rem;
+    border-radius: 999px;
+    background: #EEEDFE;
+    color: #534AB7;
+    font-size: .82rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .admin-head h1 {
+    font-family: 'Playfair Display', serif;
+    color: #1E1B4B;
+    font-size: clamp(2.15rem, 6vw, 2.65rem);
+    margin-bottom: .35rem;
+    line-height: 1.1;
+  }
+  .admin-head p {
+    color: #5F5E5A;
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+  .admin-card .form-label {
+    font-size: .9rem;
+    color: #3f3b52;
+  }
+  .admin-card .form-input {
+    min-height: 52px;
+    font-size: 1rem;
+  }
+  .admin-card .btn-primary,
+  .admin-card .btn-outline {
+    min-height: 48px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .error-box {
+    background: #FEE2E2;
+    color: #7F1D1D;
+    border: 1px solid #FECACA;
+    border-radius: 10px;
+    padding: .75rem 1rem;
+    font-size: .95rem;
+    line-height: 1.45;
+    margin-bottom: 1rem;
+  }
+  .admin-links {
+    display: grid;
+    gap: .65rem;
+    margin-top: 1rem;
+  }
+  @media (max-width: 480px) {
+    .admin-card {
+      border-radius: 14px;
+    }
+  }
+</style>
+<div class="admin-auth">
+  <div class="admin-card">
+    <div class="admin-head">
+      <span class="admin-badge">Admin Console</span>
+      <h1>Admin Login</h1>
+      <p>Sign in to view operations and manage staff accounts.</p>
+    </div>
+    <form method="POST" action="{% url 'admin_login' %}">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" type="text" name="username" placeholder="Admin username" autocomplete="username" required autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" name="password" placeholder="Admin password" autocomplete="current-password" required>
+      </div>
+      {% if form.errors %}<div class="error-box">Invalid admin username or password.</div>{% endif %}
+      <button type="submit" class="btn-primary">Login as Admin</button>
+    </form>
+    <div class="admin-links">
+      <a href="{% url 'owner_login' %}" class="btn-outline">Owner Login</a>
+      <a href="{% url 'home' %}" class="btn-outline">Back to Store</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

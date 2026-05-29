@@ -1,0 +1,75 @@
+{% extends 'system/base.html' %}
+{% block title %}{{ conversation.subject }} - Admin Messages{% endblock %}
+{% block content %}
+<div class="page-header"><h1>{{ conversation.subject }}</h1><p>Customer conversation</p></div>
+<style>
+  .admin-thread { max-width: 980px; margin: 0 auto; padding: 2rem 1.5rem; display: grid; grid-template-columns: 1fr 280px; gap: 1.5rem; align-items: start; }
+  @media (max-width: 760px) { .admin-thread { grid-template-columns: 1fr; } }
+  .thread-card,
+  .reply-card,
+  .side-card { background: #fff; border: 1px solid #EDE9FE; border-radius: 16px; box-shadow: 0 2px 12px rgba(83,74,183,.06); }
+  .thread-card { overflow: hidden; margin-bottom: 1rem; }
+  .thread-head { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; background: #F8F7FF; border-bottom: 1px solid #EDE9FE; color: #5F5E5A; font-size: .84rem; }
+  .message-list { list-style: none; margin: 0; padding: 1.25rem; display: flex; flex-direction: column; gap: .9rem; }
+  .message-bubble { max-width: 76%; padding: .9rem 1rem; border-radius: 14px; background: #F8F7FF; border: 1px solid #EDE9FE; }
+  .message-bubble.staff { align-self: flex-end; background: #EEEDFE; border-color: #CECBF6; }
+  .message-meta { display: flex; justify-content: space-between; gap: 1rem; color: #777083; font-size: .74rem; margin-bottom: .35rem; }
+  .message-text { color: #1E1B4B; margin: 0; white-space: pre-wrap; }
+  .reply-card { padding: 1.25rem; }
+  .reply-card label { display: block; color: #5F5E5A; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .45rem; }
+  .reply-card textarea { width: 100%; min-height: 120px; border: 1px solid #DAD4EF; border-radius: 12px; padding: .85rem 1rem; font-family: 'DM Sans', sans-serif; resize: vertical; }
+  .reply-actions { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+  .side-card { padding: 1.25rem; position: sticky; top: 80px; }
+  .side-title { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 700; color: #1E1B4B; margin-bottom: 1rem; }
+  .info-row { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid #F8F7FF; font-size: .84rem; }
+  .info-row:last-child { border-bottom: none; }
+  .info-row span:first-child { color: #777083; }
+  .info-row span:last-child { color: #1E1B4B; font-weight: 700; text-align: right; }
+</style>
+<div class="admin-thread">
+  <div>
+    <div class="thread-card">
+      <div class="thread-head">
+        <span>{{ conversation.messages.count }} message{{ conversation.messages.count|pluralize }}</span>
+        <span>Started {{ conversation.created_at|date:'M d, Y g:i A' }}</span>
+      </div>
+      <ul class="message-list">
+        {% for message in conversation.messages.all %}
+          <li class="message-bubble {% if message.sender.is_staff %}staff{% endif %}">
+            <div class="message-meta">
+              <strong>{{ message.sender.username }}{% if message.sender.is_staff %} · Staff{% endif %}</strong>
+              <span>{{ message.created_at|date:'M d, Y g:i A' }}</span>
+            </div>
+            <p class="message-text">{{ message.content }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    {% if can_edit_operations %}<form method="post" class="reply-card">
+      {% csrf_token %}
+      <label for="{{ message_form.content.id_for_label }}">Staff Reply</label>
+      {{ message_form.content }}
+      <div class="reply-actions">
+        <a href="{% url 'admin_conversation_list' %}" class="button button-ghost">Back to Inbox</a>
+        <button class="button" type="submit">Send Reply</button>
+      </div>
+    </form>{% else %}
+    <div class="reply-card">
+      <a href="{% url 'admin_conversation_list' %}" class="btn-outline">Back to Inbox</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <aside class="side-card">
+    <div class="side-title">Conversation Info</div>
+    <div class="info-row"><span>Customer</span><span>{{ conversation.user.username }}</span></div>
+    <div class="info-row"><span>Status</span><span>{{ conversation.active|yesno:'Open,Closed' }}</span></div>
+    <div class="info-row"><span>Order</span><span>{% if conversation.order %}#{{ conversation.order.pickup_code }}{% else %}General{% endif %}</span></div>
+    <div class="info-row"><span>Created</span><span>{{ conversation.created_at|date:'M d, Y' }}</span></div>
+    {% if conversation.active and can_edit_operations %}
+      <a class="button button-secondary" href="{% url 'admin_conversation_close' conversation.id %}" style="margin-top:1rem">Close Conversation</a>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

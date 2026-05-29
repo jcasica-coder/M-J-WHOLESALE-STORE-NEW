@@ -1,0 +1,245 @@
+{% extends 'system/base.html' %}
+{% load static %}
+{% block title %}M&J Wholesale Store{% endblock %}
+
+{% block content %}
+<style>
+  .container { background: #F5F7FB; }
+  .hero {
+    background:
+      linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px),
+      linear-gradient(135deg, #111827 0%, #1E2A44 52%, #176F5A 100%);
+    background-size: 100px 100px, 100px 100px, auto, auto;
+    padding: 70px 2rem 62px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    min-height: 465px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .hero::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(17,24,39,0) 0%, rgba(17,24,39,0.16) 100%); }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; align-self: center; background: rgba(255,255,255,0.14); color: #F8FAFC; font-size: 14px; font-weight: 800; letter-spacing: 0; text-transform: none; padding: 6px 18px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.28); margin-bottom: 1.6rem; position: relative; }
+  .hero-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #34D399; display: inline-block; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(3rem, 5.6vw, 4.9rem); color: #fff; line-height: 1.04; margin: 0 auto 1.25rem; position: relative; max-width: 560px; letter-spacing: 0; text-shadow: 0 18px 46px rgba(0,0,0,0.28); }
+  .hero p { color: rgba(255,255,255,0.84); font-size: clamp(1rem, 1.7vw, 1.18rem); font-weight: 700; max-width: 560px; margin: 0 auto 2.8rem; line-height: 1.65; position: relative; }
+  .search-wrap { display: flex; max-width: 625px; height: 46px; margin: 0 auto; background: rgba(255,255,255,0.98); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 44px rgba(15,23,42,0.28); border: 1px solid rgba(255,255,255,0.7); position: relative; }
+  .search-wrap input { flex: 1; min-width: 0; border: none; outline: none; padding: .75rem 1.25rem; font-family: 'DM Sans', sans-serif; font-size: 1rem; color: #2C2C2A; background: transparent; }
+  .search-wrap input::placeholder { color: #888780; }
+  .search-wrap button { min-width: 106px; border: none; border-left: 1px solid rgba(28,20,73,.18); background: rgba(255,255,255,0.02); color: #090614; padding: .75rem 1.35rem; font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 900; letter-spacing: .04em; cursor: pointer; transition: background 0.2s, color 0.2s; white-space: nowrap; }
+  .search-wrap button:hover { background: linear-gradient(135deg, #1E2A44, #176F5A); color: #fff; }
+  .benefit-strip { display: grid; grid-template-columns: repeat(4, 1fr); background: #FFFFFF; border-top: 1px solid #DCE2EC; border-bottom: 1px solid #DCE2EC; box-shadow: 0 10px 28px rgba(15,23,42,.06); }
+  .benefit-item { min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: .75rem 1rem; border-right: 1px solid #E4E8F0; color: #475569; font-size: 0.9rem; line-height: 1.2; }
+  .benefit-item:last-child { border-right: none; }
+  .benefit-icon { color: #176F5A; font-size: .9rem; display: inline-flex; align-items: center; justify-content: center; }
+  .benefit-copy strong { display: inline; color: #111827; font-weight: 900; margin-right: 4px; }
+  .benefit-arrow,
+  .catalog-down { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 50%; color: #334155; box-shadow: 0 8px 20px rgba(15,23,42,0.12); z-index: 3; font-size: 1.7rem; text-decoration: none; }
+  .benefit-arrow { position: relative; margin: -23px auto -23px; }
+  .catalog-shell { position: relative; background: #F5F7FB; }
+  .main { width: 100%; margin: 0; padding: 31px clamp(1.25rem, 4vw, 2.7rem) 6.5rem; display: grid; grid-template-columns: 238px minmax(0, 1fr); gap: 30px; align-items: start; background: linear-gradient(180deg, #F5F7FB 0%, #EEF2F7 100%); color: #111827; }
+  .sidebar { position: sticky; top: 80px; }
+  .sidebar-section { background: #FFFFFF; border-radius: 14px; border: 1px solid #DCE2EC; padding: 0 0 12px; margin-bottom: 1rem; box-shadow: 0 10px 26px rgba(15,23,42,.06); overflow: hidden; }
+  .sidebar-title { font-size: 11px; font-weight: 900; letter-spacing: 0.16em; text-transform: uppercase; color: #F8FAFC; margin: 0 0 .5rem; padding: 15px 22px; background: #1E2A44; }
+  .cat-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 7px 14px; border-radius: 8px; text-decoration: none; color: #475569; font-size: 0.98rem; transition: all 0.15s; margin: 0 8px 3px; }
+  .cat-item:hover, .cat-item.active { background: #E8F3EF; color: #0F3F35; text-decoration: none; box-shadow: inset 0 0 0 1px #A7D3C6; }
+  .cat-item.active { font-weight: 700; }
+  .cat-count { font-size: 11px; font-weight: 900; background: #E2E8F0; color: #334155; padding: 1px 9px; border-radius: 99px; }
+  .cat-item.active .cat-count { background: #176F5A; color: #fff; }
+  .content-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem; }
+  .content-header h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 2.3vw, 2.15rem); color: #111827; margin: 0; }
+  .product-total { color: #64748B; font-weight: 700; line-height: 1.1; margin-left: auto; margin-right: 22px; }
+  .product-total span { display: block; }
+  .sort-select { border: 1px solid #CBD5E1; border-radius: 8px; padding: .72rem 2.3rem .72rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 1.05rem; color: #111827; background: #fff; cursor: pointer; outline: none; box-shadow: none; min-width: 216px; }
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 21px; }
+  .product-card { background: #FFFFFF; border-radius: 14px; border: 1px solid #DCE2EC; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; display: flex; flex-direction: column; box-shadow: 0 10px 26px rgba(15,23,42,.06); position: relative; min-height: 478px; }
+  .product-card:hover { transform: translateY(-4px); border-color: #94A3B8; box-shadow: 0 22px 48px rgba(15,23,42,0.14); }
+  .product-media { display: block; position: relative; overflow: hidden; background: linear-gradient(135deg, #E2E8F0, #F8FAFC); height: 180px; }
+  .product-media::after { content: 'View details'; position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 10px); opacity: 0; background: rgba(17,24,39,0.88); color: #fff; padding: .45rem .75rem; border-radius: 999px; font-size: .78rem; font-weight: 700; transition: opacity .2s, transform .2s; pointer-events: none; }
+  .product-card:hover .product-media::after { opacity: 1; transform: translate(-50%, 0); }
+  .product-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .28s ease; }
+  .product-card:hover .product-img { transform: scale(1.045); }
+  .product-img-placeholder { width: 100%; height: 100%; background: linear-gradient(135deg, #E2E8F0, #F8FAFC); display: flex; align-items: center; justify-content: center; font-size: 2.35rem; color: #176F5A; }
+  .product-body { padding: 17px 18px 18px; flex: 1; display: flex; flex-direction: column; background: #FFFFFF; }
+  .product-category { font-size: 11px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: #176F5A; margin-bottom: 0.45rem; line-height: 1.15; }
+  .product-name { font-family: 'Playfair Display', serif; font-size: 1.33rem; font-weight: 700; color: #111827; line-height: 1.23; margin-bottom: 0.7rem; text-decoration: none; display: block; }
+  .product-name:hover { color: #176F5A; text-decoration: none; }
+  .product-desc { color: #64748B; font-size: .92rem; line-height: 1.55; min-height: 2.85em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .flavor-preview { display: flex; flex-wrap: wrap; gap: .35rem; min-height: 25px; margin-top: .75rem; }
+  .flavor-chip { max-width: 100%; border: 1px solid #B7D6CD; border-radius: 999px; background: #E8F3EF; color: #0F3F35; font-size: .72rem; font-weight: 800; line-height: 1.1; padding: .3rem .55rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .flavor-chip.more { background: #F8FAFC; border-color: #CBD5E1; color: #475569; }
+  .product-footer { display: block; margin-top: 1.1rem; padding-top: .85rem; border-top: 1px solid #E2E8F0; }
+  .product-price { display: block; font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: #111827; letter-spacing: 0; }
+  .pack-meta { display: block; margin-top: .1rem; color: #64748B; font-size: .82rem; font-weight: 800; }
+  .stock-badge { position: absolute; right: 13px; top: 15px; z-index: 2; font-size: 11px; padding: 3px 11px; border-radius: 99px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  .stock-ok { background: #DCFCE7; color: #166534; }
+  .stock-low { background: #FEF3C7; color: #92400E; }
+  .stock-out { background: #FEE2E2; color: #991B1B; }
+  .btn-cart { display: block; width: 100%; margin-top: .9rem; padding: .76rem .6rem; background: #111827; color: #fff; border: 1px solid #111827; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 1.05rem; font-weight: 900; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, background .2s, color .2s; text-align: center; box-shadow: 0 10px 22px rgba(15,23,42,0.16); }
+  .btn-cart:hover { transform: translateY(-1px); background: #176F5A; color: #fff; box-shadow: 0 14px 30px rgba(23,111,90,0.24); }
+  .btn-cart:disabled { background: #E2E8F0; color: #64748B; border-color: #CBD5E1; cursor: not-allowed; box-shadow: none; }
+  .quick-pick { margin-top: .85rem; border: 1px solid #DCE2EC; border-radius: 10px; background: #F8FAFC; overflow: hidden; }
+  .quick-pick summary { min-height: 42px; display: flex; align-items: center; justify-content: center; padding: .65rem .8rem; background: #111827; color: #fff; font-weight: 900; cursor: pointer; list-style: none; }
+  .quick-pick summary::-webkit-details-marker { display: none; }
+  .quick-pick[open] summary { background: #176F5A; }
+  .flavor-order { padding: .75rem; display: grid; gap: .55rem; }
+  .flavor-row { display: grid; grid-template-columns: minmax(0, 1fr) 58px; align-items: center; gap: .55rem; color: #334155; font-size: .84rem; font-weight: 800; }
+  .flavor-row input,
+  .plain-qty { width: 100%; min-height: 34px; border: 1px solid #CBD5E1; border-radius: 8px; background: #fff; color: #111827; font-family: 'DM Sans', sans-serif; font-weight: 800; text-align: center; }
+  .plain-cart-form { margin-top: .9rem; display: grid; grid-template-columns: 64px 1fr; gap: .55rem; align-items: center; }
+  .cart-float { position: absolute; left: clamp(1.25rem, 7vw, 4rem); bottom: 19px; background: linear-gradient(135deg, #111827, #176F5A); color: #fff; padding: 0.9rem 1.9rem; border-radius: 99px; font-family: 'DM Sans', sans-serif; font-weight: 900; font-size: 1rem; text-decoration: none; display: flex; align-items: center; gap: 0.6rem; box-shadow: 0 14px 34px rgba(15,23,42,0.24); transition: transform 0.2s; z-index: 4; }
+  .cart-float:hover { transform: translateY(-1px); color: #fff; text-decoration: none; }
+  .cart-float .cart-count { background: #fff; color: #176F5A; font-weight: 900; font-size: 13px; width: 25px; height: 25px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .catalog-down { position: absolute; left: 50%; bottom: 23px; transform: translateX(-50%); }
+  .empty-state { text-align: center; padding: 4rem 2rem; color: #888780; }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+  @media (max-width: 768px) {
+    .main { grid-template-columns: 1fr; padding-bottom: 8rem; }
+    .sidebar { display: none; }
+    .benefit-strip { grid-template-columns: repeat(2, 1fr); }
+    .hero { min-height: auto; padding: 56px 1rem 48px; }
+    .cart-float { left: 1rem; right: 1rem; justify-content: center; }
+  }
+  @media (max-width: 520px) {
+    .search-wrap { flex-direction: column; height: auto; }
+    .benefit-strip { grid-template-columns: 1fr; }
+    .benefit-item { justify-content: flex-start; }
+  }
+</style>
+
+<section class="hero">
+  <span class="hero-badge">Wholesale &amp; Retail &middot; MAINIT, SURIGAO DEL NORTE</span>
+  <h1>M&amp;J Wholesale Store</h1>
+  <p>Order wholesale packs and sacks online, skip the wait. Reserve your items for easy in-store pickup.</p>
+  <form method="GET" action="{% url 'home' %}">
+    <div class="search-wrap">
+      <input type="text" name="q" placeholder="Search products..." value="{{ request.GET.q }}" autocomplete="off">
+      <button type="submit">Search</button>
+    </div>
+  </form>
+</section>
+
+<section class="benefit-strip" aria-label="Store benefits">
+  <div class="benefit-item"><span class="benefit-icon">&#128230;</span><span class="benefit-copy"><strong>Flexible Units</strong>pack, sack, can, bottle, or individual</span></div>
+  <div class="benefit-item"><span class="benefit-icon">&#9889;</span><span class="benefit-copy"><strong>Same-day</strong>preparation</span></div>
+  <div class="benefit-item"><span class="benefit-icon">&#128241;</span><span class="benefit-copy"><strong>SMS</strong>pickup alerts</span></div>
+  <div class="benefit-item"><span class="benefit-icon">&#128179;</span><span class="benefit-copy"><strong>GCash</strong>&amp; cash accepted</span></div>
+</section>
+<div class="benefit-arrow">&#8595;</div>
+
+<div class="catalog-shell">
+  <div class="main">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Categories</div>
+        <a href="{% url 'home' %}" class="cat-item {% if not request.GET.category %}active{% endif %}">
+          All Products <span class="cat-count">{{ products.count }}</span>
+        </a>
+        {% for category in categories %}
+        <a href="?category={{ category.slug }}" class="cat-item {% if request.GET.category == category.slug %}active{% endif %}">
+          {{ category.name }} <span class="cat-count">{{ category.product_set.count }}</span>
+        </a>
+        {% endfor %}
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Availability</div>
+        <a href="?in_stock=1" class="cat-item {% if request.GET.in_stock %}active{% endif %}">In Stock Only</a>
+      </div>
+    </aside>
+
+    <div>
+      <div class="content-header">
+        <h2>{% if request.GET.q %}Results for "{{ request.GET.q }}"{% else %}All Products{% endif %}</h2>
+        <div class="product-total"><span>{{ products.count }}</span><span>items</span></div>
+        <select class="sort-select" onchange="location.href=this.value">
+          <option value="?sort=name">Name A-Z</option>
+          <option value="?sort=-price">Price: High-Low</option>
+          <option value="?sort=price">Price: Low-High</option>
+        </select>
+      </div>
+
+      {% if products %}
+      <div class="product-grid">
+        {% for product in products %}
+        <div class="product-card">
+          <a href="{% url 'product_detail' product.id %}" class="product-media" aria-label="View {{ product.name }}">
+            {% if product.browser_image_url %}
+              <img class="product-img" src="{{ product.browser_image_url }}" alt="{{ product.name }}" loading="lazy" onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+              <div class="product-img-placeholder" hidden>&#128722;</div>
+            {% else %}
+              <div class="product-img-placeholder">&#128722;</div>
+            {% endif %}
+          </a>
+          <div class="product-body">
+            <div class="product-category">{{ product.category.name }}</div>
+            <a href="{% url 'product_detail' product.id %}" class="product-name">{{ product.name }}</a>
+            <div class="product-desc">{{ product.description|default:"Available for pickup after staff preparation." }}</div>
+            {% if product.flavor_options %}
+              <div class="flavor-preview" aria-label="Available flavors">
+                {% for flavor in product.flavor_options|slice:":3" %}
+                  <span class="flavor-chip">{{ flavor }}</span>
+                {% endfor %}
+                {% if product.flavor_options|length > 3 %}
+                  <span class="flavor-chip more">More</span>
+                {% endif %}
+              </div>
+            {% endif %}
+            <div class="product-footer">
+              <span class="product-price">&#8369;{{ product.price }}</span>
+              <span class="pack-meta">{{ product.pack_label }}</span>
+              {% if product.stock > 10 %}<span class="stock-badge stock-ok">In Stock</span>
+              {% elif product.stock > 0 %}<span class="stock-badge stock-low">Low Stock</span>
+              {% else %}<span class="stock-badge stock-out">Out of Stock</span>{% endif %}
+            </div>
+            {% if product.stock > 0 %}
+              {% if product.flavor_options %}
+                <details class="quick-pick">
+                  <summary>Pick Flavors</summary>
+                  <form method="POST" action="{% url 'add_to_cart' product.id %}" class="flavor-order">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% for flavor in product.flavor_options %}
+                      <label class="flavor-row">
+                        <span>{{ flavor }}</span>
+                        <input type="hidden" name="flavor_name" value="{{ flavor }}">
+                        <input type="number" name="flavor_quantity" min="0" max="{{ product.stock }}" value="0" aria-label="{{ flavor }} quantity">
+                      </label>
+                    {% endfor %}
+                    <button class="btn-cart" type="submit">Add Selected</button>
+                  </form>
+                </details>
+              {% else %}
+                <form method="POST" action="{% url 'add_to_cart' product.id %}" class="plain-cart-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <input class="plain-qty" type="number" name="quantity" min="1" max="{{ product.stock }}" value="1" aria-label="{{ product.name }} quantity">
+                  <button class="btn-cart" type="submit">+ Add {{ product.unit_label|title }}</button>
+                </form>
+              {% endif %}
+            {% else %}
+              <button class="btn-cart" disabled>Out of Stock</button>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="icon">&#128230;</div>
+        <p>No products found. Try a different search or category.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if cart_count %}
+  <a href="{% url 'cart_detail' %}" class="cart-float">
+    &#128722; View Cart <span class="cart-count">{{ cart_count }}</span>
+  </a>
+  {% endif %}
+  <a href="#catalog-end" class="catalog-down" aria-label="Jump to bottom">&#8595;</a>
+  <span id="catalog-end"></span>
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends 'system/base.html' %}
+{% block title %}Manage Orders - Admin{% endblock %}
+{% block content %}
+<div class="page-header orders-hero">
+  <div>
+    <span class="hero-kicker">Order Control</span>
+    <h1>All Orders</h1>
+    <p>{% if can_edit_operations %}Track pickup readiness, payment status, and customer details from one clear operations board.{% else %}View customer orders with clear status and payment markers.{% endif %}</p>
+  </div>
+</div>
+
+<style>
+  .orders-hero { text-align: left; padding-inline: clamp(1.25rem, 5vw, 4rem); }
+  .orders-hero > div { max-width: 1240px; margin: 0 auto; }
+  .orders-hero p { max-width: 760px; color: rgba(255,255,255,.82); line-height: 1.55; }
+  .hero-kicker { display: inline-flex; margin-bottom: .65rem; padding: .42rem .78rem; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.24); font-size: .78rem; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; }
+
+  .admin-wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 2rem clamp(1rem, 3vw, 2.5rem) 3rem; }
+  .order-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.1rem; }
+  .summary-tile { background: #fff; border: 1px solid #DCD6F2; border-radius: 8px; padding: 1rem 1.1rem; box-shadow: 0 14px 34px rgba(33,25,75,.07); }
+  .summary-label { color: #5B5570; font-size: .78rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+  .summary-value { margin-top: .3rem; color: #21194b; font-family: 'Playfair Display', serif; font-size: 2rem; line-height: 1; font-weight: 700; }
+  .summary-note { margin-top: .35rem; color: #5F5E5A; font-size: .9rem; }
+
+  .filter-bar { background: #fff; border-radius: 8px; border: 1px solid #DCD6F2; padding: .8rem; margin-bottom: 1.2rem; display: flex; gap: .55rem; flex-wrap: wrap; box-shadow: 0 12px 30px rgba(83,74,183,0.06); }
+  .filter-btn { padding: .55rem .9rem; border-radius: 999px; font-size: .84rem; font-weight: 900; cursor: pointer; text-decoration: none; border: 1.5px solid #E3DFF4; color: #4F4A5F; background: #fff; transition: background .15s, border-color .15s, color .15s, transform .15s; }
+  .filter-btn:hover, .filter-btn.active { background: #21194b; border-color: #21194b; color: #fff; transform: translateY(-1px); }
+
+  .table-scroll { width: 100%; overflow-x: auto; border-radius: 8px; border: 1px solid #DCD6F2; background: #fff; box-shadow: 0 18px 44px rgba(33,25,75,.08); }
+  .orders-table { width: 100%; min-width: 1280px; background: #fff; border-collapse: collapse; }
+  .orders-table th { position: sticky; top: 0; z-index: 1; background: #F1EEFF; font-size: .78rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #3F3857; padding: 1rem 1.1rem; text-align: left; border-bottom: 2px solid #DCD6F2; }
+  .orders-table td { padding: 1rem 1.1rem; font-size: .95rem; color: #1E1B4B; border-bottom: 1px solid #ECE8F8; vertical-align: middle; }
+  .orders-table tr:last-child td { border-bottom: none; }
+  .orders-table tbody tr { border-left: 5px solid transparent; }
+  .orders-table tbody tr.status-pending { border-left-color: #D97706; }
+  .orders-table tbody tr.status-preparing { border-left-color: #534AB7; }
+  .orders-table tbody tr.status-ready { border-left-color: #0F766E; }
+  .orders-table tbody tr.status-picked-up { border-left-color: #3B6D11; }
+  .orders-table tr:hover td { background: #FBFAFF; }
+
+  .code-link { display: inline-flex; align-items: center; justify-content: center; min-width: 92px; padding: .48rem .65rem; border-radius: 8px; color: #21194b; text-decoration: none; font-weight: 900; background: #EEEDFE; border: 1px solid #CECBF6; }
+  .code-link:hover { background: #21194b; color: #fff; }
+  .customer-name { display: block; color: #21194b; font-weight: 900; }
+  .muted { color: #686174; font-size: .86rem; }
+  .items-pill { display: inline-flex; min-width: 42px; justify-content: center; padding: .38rem .62rem; border-radius: 8px; background: #F3F0FA; border: 1px solid #D9D4EA; font-weight: 900; }
+  .money { color: #135E4D; font-size: 1rem; font-weight: 900; white-space: nowrap; }
+  .pickup-time { color: #3F3857; white-space: nowrap; font-size: .9rem; font-weight: 700; }
+  .not-set { color: #A32D2D; font-weight: 900; }
+  .status-stack { display: flex; flex-wrap: wrap; gap: .35rem; min-width: 170px; }
+  .orders-table .badge { font-size: .78rem; font-weight: 900; padding: .42rem .65rem; border: 1px solid currentColor; }
+  .badge-ready { background: #E8F7F1; color: #0F766E; }
+  .inline-order-form { display: grid; grid-template-columns: 140px 135px 190px auto; gap: .45rem; align-items: center; min-width: 560px; }
+  .order-input { width: 100%; min-height: 42px; border: 1.5px solid #C9C3E6; border-radius: 8px; background: #fff; color: #1E1B4B; font-family: 'DM Sans', sans-serif; font-size: .86rem; padding: .55rem .65rem; outline: none; }
+  .order-input:focus { border-color: #534AB7; box-shadow: 0 0 0 3px rgba(83,74,183,.16); }
+  .btn-save-small { min-height: 42px; border: none; border-radius: 8px; background: #21194b; color: #fff; font-family: 'DM Sans', sans-serif; font-size: .84rem; font-weight: 900; padding: .62rem .9rem; cursor: pointer; box-shadow: 0 8px 18px rgba(33,25,75,.18); }
+  .btn-save-small:hover { background: #534AB7; }
+  .empty-row { text-align: center; color: #686174; padding: 2.25rem !important; font-weight: 800; }
+
+  @media (max-width: 760px) {
+    .orders-hero { text-align: center; }
+    .order-summary { grid-template-columns: 1fr; }
+    .filter-bar { gap: .45rem; }
+    .filter-btn { flex: 1 1 auto; text-align: center; }
+  }
+</style>
+
+<div class="admin-wrap">
+  <div class="order-summary">
+    <div class="summary-tile">
+      <div class="summary-label">Showing</div>
+      <div class="summary-value">{{ orders.count }}</div>
+      <div class="summary-note">{% if request.GET.status %}{{ request.GET.status|title }} orders{% else %}Total visible orders{% endif %}</div>
+    </div>
+    <div class="summary-tile">
+      <div class="summary-label">Workflow</div>
+      <div class="summary-value">4</div>
+      <div class="summary-note">Pending, preparing, ready, picked up</div>
+    </div>
+    <div class="summary-tile">
+      <div class="summary-label">Updates</div>
+      <div class="summary-value">{% if can_edit_operations %}Live{% else %}View{% endif %}</div>
+      <div class="summary-note">{% if can_edit_operations %}Inline status and payment changes{% else %}Read-only order monitoring{% endif %}</div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <a href="{% url 'admin_order_list' %}" class="filter-btn {% if not request.GET.status %}active{% endif %}">All Orders</a>
+    <a href="?status=pending" class="filter-btn {% if request.GET.status == 'pending' %}active{% endif %}">Pending</a>
+    <a href="?status=preparing" class="filter-btn {% if request.GET.status == 'preparing' %}active{% endif %}">Preparing</a>
+    <a href="?status=ready" class="filter-btn {% if request.GET.status == 'ready' %}active{% endif %}">Ready</a>
+    <a href="?status=picked_up" class="filter-btn {% if request.GET.status == 'picked_up' %}active{% endif %}">Picked Up</a>
+  </div>
+
+  <div class="table-scroll">
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Customer</th>
+          <th>Phone</th>
+          <th>Items</th>
+          <th>Total</th>
+          <th>Pickup Schedule</th>
+          <th>Current Status</th>
+          {% if can_edit_operations %}<th>Update</th>{% endif %}
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr class="{% if order.status == 'pending' %}status-pending{% elif order.status == 'preparing' %}status-preparing{% elif order.status == 'ready' %}status-ready{% elif order.status == 'picked_up' %}status-picked-up{% endif %}">
+          <td><a href="{% url 'admin_order_detail' order.id %}" class="code-link">{{ order.pickup_code }}</a></td>
+          <td><span class="customer-name">{{ order.customer_name }}</span><span class="muted">Customer order</span></td>
+          <td class="muted">{{ order.customer_phone }}</td>
+          <td><span class="items-pill">{{ order.items.count }}</span></td>
+          <td class="money">&#8369;{{ order.get_total }}</td>
+          <td class="pickup-time">{% if order.pickup_time %}{{ order.pickup_time|date:"M d, Y g:i A" }}{% else %}<span class="not-set">Not set</span>{% endif %}</td>
+          <td>
+            <div class="status-stack">
+              {% if order.status == 'pending' %}<span class="badge badge-amber">Pending</span>
+              {% elif order.status == 'preparing' %}<span class="badge badge-purple">Preparing</span>
+              {% elif order.status == 'ready' %}<span class="badge badge-ready">Ready</span>
+              {% elif order.status == 'picked_up' %}<span class="badge badge-green">Picked Up</span>{% endif %}
+              {% if order.payment_status == 'paid' %}<span class="badge badge-green">Paid</span>{% else %}<span class="badge badge-red">Unpaid</span>{% endif %}
+            </div>
+          </td>
+          {% if can_edit_operations %}<td>
+            <form method="POST" action="{% url 'admin_order_list' %}" class="inline-order-form">
+              {% csrf_token %}
+              <input type="hidden" name="order_id" value="{{ order.id }}">
+              <select name="status" class="order-input" aria-label="Order status">
+                <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="preparing" {% if order.status == 'preparing' %}selected{% endif %}>Preparing</option>
+                <option value="ready" {% if order.status == 'ready' %}selected{% endif %}>Ready</option>
+                <option value="picked_up" {% if order.status == 'picked_up' %}selected{% endif %}>Picked Up</option>
+              </select>
+              <select name="payment_status" class="order-input" aria-label="Payment status">
+                <option value="pending" {% if order.payment_status == 'pending' %}selected{% endif %}>Unpaid</option>
+                <option value="paid" {% if order.payment_status == 'paid' %}selected{% endif %}>Paid</option>
+              </select>
+              <input type="datetime-local" name="pickup_time" value="{{ order.pickup_time|date:'Y-m-d\\TH:i' }}" class="order-input" aria-label="Pickup schedule">
+              <button type="submit" class="btn-save-small">Save</button>
+            </form>
+          </td>{% endif %}
+          <td class="muted" style="white-space:nowrap">{{ order.created_at|date:"M d, Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="{% if can_edit_operations %}9{% else %}8{% endif %}" class="empty-row">No orders found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
