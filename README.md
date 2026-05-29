@@ -46,3 +46,5 @@ Set these Vercel environment variables:
    - `DJANGO_CSRF_TRUSTED_ORIGINS`: `https://m-j-wholesale-store-new.vercel.app`.
 
 Vercel serverless storage is temporary. For real orders and product uploads, use a persistent external database through `DATABASE_URL` and object storage for media.
+
+This repository includes a seeded `db.sqlite3` so the Vercel demo loads immediately. At runtime, the app copies that database to the function temp directory so cart, login, and order writes do not fail on Vercel's read-only bundle.

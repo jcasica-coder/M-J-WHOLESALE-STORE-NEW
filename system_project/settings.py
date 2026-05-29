@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 import os
+import shutil
+import tempfile
 from importlib.util import find_spec
 from pathlib import Path
 
@@ -136,6 +138,13 @@ else:
     DB_NAME = os.environ.get('DJANGO_DB_NAME', 'db.sqlite3')
     if DB_ENGINE.endswith('sqlite3'):
         DB_NAME = BASE_DIR / DB_NAME
+        if ON_VERCEL:
+            bundled_db = DB_NAME
+            writable_db = Path(tempfile.gettempdir()) / bundled_db.name
+            writable_db.parent.mkdir(parents=True, exist_ok=True)
+            if bundled_db.exists() and not writable_db.exists():
+                shutil.copy2(bundled_db, writable_db)
+            DB_NAME = writable_db
 
     DATABASES = {
         'default': {
