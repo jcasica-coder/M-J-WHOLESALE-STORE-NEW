@@ -33,3 +33,16 @@ The app automatically trusts Render's generated hostname through `RENDER_EXTERNA
    - `DJANGO_CSRF_TRUSTED_ORIGINS`: `https://your-domain.example.com`.
 
 Uploaded media files need persistent storage or external object storage in production. Product seed data uses remote image URLs, so the app can run without committing local media uploads.
+
+## Vercel deployment
+
+The settings auto-detect Vercel and allow `*.vercel.app` preview and production URLs.
+
+Set these Vercel environment variables:
+   - `DJANGO_SECRET_KEY`: long random secret value.
+   - `DJANGO_DEBUG`: `False`.
+   - `DJANGO_TIME_ZONE`: `Asia/Manila`.
+   - `DJANGO_ALLOWED_HOSTS`: `m-j-wholesale-store-new.vercel.app`.
+   - `DJANGO_CSRF_TRUSTED_ORIGINS`: `https://m-j-wholesale-store-new.vercel.app`.
+
+Vercel serverless storage is temporary. For real orders and product uploads, use a persistent external database through `DATABASE_URL` and object storage for media.

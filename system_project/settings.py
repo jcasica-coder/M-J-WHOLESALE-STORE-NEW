@@ -35,11 +35,15 @@ def env_bool(name, default=False):
     return os.environ.get(name, str(default)).lower() in ('1', 'true', 'yes', 'on')
 
 
+ON_RENDER = bool(os.environ.get('RENDER_EXTERNAL_HOSTNAME'))
+ON_VERCEL = bool(os.environ.get('VERCEL') or os.environ.get('VERCEL_URL'))
+ON_DEPLOY_PLATFORM = ON_RENDER or ON_VERCEL
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-please-change-me')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env_bool('DJANGO_DEBUG', True)
+DEBUG = env_bool('DJANGO_DEBUG', not ON_DEPLOY_PLATFORM)
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -47,17 +51,26 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
-render_external_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
-if render_external_hostname:
-    ALLOWED_HOSTS.append(render_external_hostname)
+platform_hosts = [
+    os.environ.get('RENDER_EXTERNAL_HOSTNAME'),
+    os.environ.get('VERCEL_URL'),
+    os.environ.get('VERCEL_BRANCH_URL'),
+    os.environ.get('VERCEL_PROJECT_PRODUCTION_URL'),
+]
+ALLOWED_HOSTS.extend(host for host in platform_hosts if host)
+if ON_VERCEL:
+    ALLOWED_HOSTS.append('.vercel.app')
 
 csrf_trusted_origins = [
     origin.strip()
     for origin in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
     if origin.strip()
 ]
-if render_external_hostname:
-    csrf_trusted_origins.append(f'https://{render_external_hostname}')
+csrf_trusted_origins.extend(
+    f'https://{host}' for host in platform_hosts if host
+)
+if ON_VERCEL:
+    csrf_trusted_origins.append('https://*.vercel.app')
 CSRF_TRUSTED_ORIGINS = csrf_trusted_origins
 
 
